@@ -214,7 +214,7 @@ export default async function BillingPage() {
                     className="mt-6 w-full rounded-full bg-white"
                   >
                     <a
-                      href={`mailto:hello@menuquo.in?subject=${encodeURIComponent(
+                      href={`mailto:hello@menquo.in?subject=${encodeURIComponent(
                         `Plan change request — ${restaurant.name}`
                       )}&body=${encodeURIComponent(
                         `Hi MENQUO team,\n\nPlease help us move ${restaurant.name} to the ${p.name} plan (${formatINR(p.price)}/${p.interval}).\n\nThanks,\n${workspace.user.name || ''}`
