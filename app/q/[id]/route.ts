@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { qrCodes, restaurants } from '@/lib/db/schema';
+import { requestBaseUrl } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +18,10 @@ export async function GET(
   const { id } = await context.params;
   const qrId = Number(id);
 
+  const base = requestBaseUrl(request);
+
   if (!Number.isInteger(qrId) || qrId <= 0) {
-    return NextResponse.redirect(new URL('/', request.url));
+    return NextResponse.redirect(new URL('/', base));
   }
 
   const rows = await db
@@ -39,7 +42,7 @@ export async function GET(
 
   const row = rows[0];
   if (!row) {
-    return NextResponse.redirect(new URL('/', request.url));
+    return NextResponse.redirect(new URL('/', base));
   }
 
   // Count the scan, but never let analytics failures block the redirect.
@@ -55,7 +58,7 @@ export async function GET(
     console.error('Failed to record QR scan:', error);
   }
 
-  const target = new URL(`/r/${row.restaurant.slug}`, request.url);
+  const target = new URL(`/r/${row.restaurant.slug}`, base);
   if (row.qr.type === 'table' && row.qr.tableIdentifier) {
     target.searchParams.set('table', row.qr.tableIdentifier);
   }

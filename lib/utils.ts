@@ -73,6 +73,23 @@ export function getBaseUrl() {
   return raw.replace(/\/+$/, "")
 }
 
+/**
+ * Resolve the public base URL a request came from, so redirects (e.g. QR → menu)
+ * land on the host the client actually reached. Prefers x-forwarded-* headers
+ * (behind a proxy / Vercel) and falls back to the request's own Host header,
+ * which — unlike `request.url` in some dev setups — reflects the real host.
+ */
+export function requestBaseUrl(request: { headers: Headers; url: string }) {
+  const host =
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    new URL(request.url).host
+  const proto =
+    request.headers.get("x-forwarded-proto") ||
+    (request.url.startsWith("https") ? "https" : "http")
+  return `${proto}://${host}`
+}
+
 export function publicMenuUrl(slug: string) {
   return `${getBaseUrl()}/r/${slug}`
 }

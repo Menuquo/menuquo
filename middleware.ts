@@ -10,15 +10,29 @@ function isProtected(pathname: string) {
   );
 }
 
+// Build the sign-in redirect from the host the client actually reached (the
+// Host header / x-forwarded-*), not `request.url`, which in some dev setups
+// reflects the bound socket address (0.0.0.0) rather than the public host.
+function signInUrl(request: NextRequest, pathname: string) {
+  const host =
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    request.nextUrl.host;
+  const proto =
+    request.headers.get('x-forwarded-proto') ||
+    (request.nextUrl.protocol === 'https:' ? 'https' : 'http');
+  const url = new URL('/sign-in', `${proto}://${host}`);
+  url.searchParams.set('next', pathname);
+  return url;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const sessionCookie = request.cookies.get('session');
   const protectedRoute = isProtected(pathname);
 
   if (protectedRoute && !sessionCookie) {
-    const url = new URL('/sign-in', request.url);
-    url.searchParams.set('next', pathname);
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(signInUrl(request, pathname));
   }
 
   const res = NextResponse.next();
@@ -43,9 +57,7 @@ export async function middleware(request: NextRequest) {
     } catch {
       res.cookies.delete('session');
       if (protectedRoute) {
-        const url = new URL('/sign-in', request.url);
-        url.searchParams.set('next', pathname);
-        return NextResponse.redirect(url);
+        return NextResponse.redirect(signInUrl(request, pathname));
       }
     }
   }
