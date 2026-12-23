@@ -1,0 +1,1 @@
+ALTER TABLE "restaurants" ALTER COLUMN "owner_id" DROP NOT NULL;
