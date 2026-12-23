@@ -50,6 +50,32 @@ AUTH_SECRET=<32+ char random string>
 BASE_URL=http://localhost:3000
 ```
 
+### Running on the network (test from a phone)
+
+`npm run dev` and `npm run start` bind to `0.0.0.0`, so the app is reachable from
+other devices on your LAN, not just the machine itself.
+
+1. Find your LAN IP (e.g. `ip -4 addr` → often `192.168.x.x`).
+2. Set `BASE_URL` in `.env.local` to that address so generated URLs are phone-reachable:
+
+   ```
+   BASE_URL=http://192.168.1.4:3000
+   ```
+
+3. Restart the dev server, then regenerate the demo QR codes (they embed `BASE_URL`):
+
+   ```bash
+   npx tsx scripts/backfill-demo.ts
+   ```
+
+4. Open the menu on your phone at `http://192.168.1.4:3000/r/spice-garden-bangalore`,
+   or scan a printed/generated QR — it now points at the LAN address.
+
+QR redirects (`/q/[id]`) and the sign-in redirect resolve against the request's
+`Host` / `x-forwarded-host` header, so they always point back at whatever host the
+client reached — correct on `localhost`, on the LAN IP, and behind a proxy in
+production.
+
 ## Project structure
 
 ```
