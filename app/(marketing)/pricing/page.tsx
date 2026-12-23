@@ -111,7 +111,7 @@ export default async function PricingPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(55%_70%_at_50%_0%,hsl(30_80%_92%/0.9),transparent)]"
       />
-      <section className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+      <section className="mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 lg:px-8 lg:pt-32">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Pricing</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">

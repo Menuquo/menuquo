@@ -1,592 +1,483 @@
+/**
+ * MENQUO homepage — built on the Tailkits "Collage" template's real home
+ * structure: sky hero panel with app mock → name strip → four pastel feature
+ * panels → rose how-it-works panel → masonry quotes → sticky FAQ → sky CTA
+ * panel. Copy is MENQUO's (restaurant menus, QR codes, partners).
+ */
 import Link from 'next/link';
-import { asc, eq } from 'drizzle-orm';
-import { ArrowRight, Check, Download, Plus, X } from 'lucide-react';
-import { db } from '@/lib/db/drizzle';
-import { plans as plansTable } from '@/lib/db/schema';
-import { formatINR } from '@/lib/utils';
+import { Download } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-
-type PlanPreview = {
-  key: string;
-  name: string;
-  description: string | null;
-  price: string;
-  features: string[];
-};
-
-const FALLBACK_PLANS: PlanPreview[] = [
-  {
-    key: 'basic',
-    name: 'Basic',
-    description: 'Digital menu management and QR code',
-    price: '99.00',
-    features: ['Digital menu management', 'QR code generation', 'Mobile-friendly public menu'],
-  },
-  {
-    key: 'ordering',
-    name: 'Ordering',
-    description: 'Basic features plus online ordering',
-    price: '399.00',
-    features: ['Everything in Basic', 'Online ordering', 'Order notifications'],
-  },
-  {
-    key: 'pro',
-    name: 'Pro',
-    description: 'Ordering plus live table ordering',
-    price: '699.00',
-    features: ['Everything in Ordering', 'Table-specific QR codes', 'Priority support'],
-  },
-];
-
-async function getPlanPreviews(): Promise<PlanPreview[]> {
-  try {
-    const rows = await db
-      .select()
-      .from(plansTable)
-      .where(eq(plansTable.isActive, true))
-      .orderBy(asc(plansTable.sortOrder));
-    if (rows.length === 0) return FALLBACK_PLANS;
-    return rows.map((p) => ({
-      key: p.key,
-      name: p.name,
-      description: p.description,
-      price: p.price,
-      features: p.features ?? [],
-    }));
-  } catch {
-    return FALLBACK_PLANS;
-  }
-}
-
-/** Small uppercase mono label used at the top of each section. */
+/* Small uppercase mono label (Collage eyebrow). */
 function Eyebrow({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-stone-500 ${className}`}>
+    <p className={`font-mono text-xs leading-none font-medium uppercase tracking-[0.08em] ${className}`}>
       {children}
     </p>
   );
 }
 
-/** A strip of washi tape, the Collage template's card decoration. */
-function Tape({ className = '' }: { className?: string }) {
+/** Paper-scrap stand-in for Collage's scrap-*.webp, in tint colors. */
+function Scrap({ tint, className = '' }: { tint: string; className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute z-20 h-5 w-24 rounded-[2px] bg-[hsl(48_80%_72%/0.7)] shadow-[0_1px_3px_rgb(28_25_23/0.18)] ${className}`}
+      className={`pointer-events-none absolute z-[-10] select-none rounded-[2.5rem] shadow-tk-xs ring-1 ring-foreground/5 ${tint} ${className}`}
     />
   );
 }
 
-/** Decorative 9x9 QR-ish pattern for printed-code mockups. */
-function QRBlock({ className = '' }: { className?: string }) {
+/** Collage section header: centered mono eyebrow + big serif heading + sub. */
+function SectionHead({
+  eyebrow,
+  title,
+  sub,
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  sub?: string;
+}) {
   return (
-    <div className={`grid grid-cols-9 gap-[2px] ${className}`}>
-      {QR_PATTERN.map((on, i) => (
-        <span key={i} className={`aspect-square rounded-[1px] ${on ? 'bg-stone-950' : 'bg-transparent'}`} />
-      ))}
+    <div className="mx-auto flex max-w-[54rem] flex-col items-center text-center">
+      <Eyebrow className="text-muted-foreground">{eyebrow}</Eyebrow>
+      <h2 className="mt-4 text-balance font-heading text-[clamp(2.375rem,1.771rem+2.476vw,4rem)] leading-none font-normal tracking-[-0.02em]">
+        {title}
+      </h2>
+      {sub ? (
+        <p className="mt-4 max-w-[30em] text-pretty text-[1.0625rem] leading-normal text-muted-foreground">
+          {sub}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export default async function LandingPage() {
-  const planPreviews = await getPlanPreviews();
-
+export default function LandingPage() {
   return (
     <main>
-      {/* ------------------------------------------------ Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-16 px-6 pb-24 pt-14 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-32 lg:pt-24">
-          <div className="max-w-xl">
-            <Eyebrow>Digital menus · QR codes · Made in India</Eyebrow>
-            <h1 className="mt-6 font-serif text-[2.8rem] font-medium leading-[1.03] tracking-tight text-stone-950 sm:text-6xl lg:text-[4.4rem]">
-              Your menu, on <em className="italic">every table.</em>
+      {/* ------------------------------------------------ Hero (sky panel + app mock) */}
+      <section className="p-2 sm:p-3 lg:p-5">
+        <div className="relative isolate mx-auto flex min-h-[38rem] max-w-[110rem] flex-col items-center overflow-hidden rounded-tk-panel bg-tk-sky lg:min-h-[53.75rem]">
+          {/* Paper scraps (CSS stand-ins, pale tints) */}
+          <Scrap tint="bg-tk-lilac-tint" className="bottom-[-3rem] left-[-5.5rem] w-[17rem] -rotate-[8deg] lg:bottom-[-5.2rem] lg:left-[-9%] lg:w-[35.625rem]" />
+          <Scrap tint="bg-tk-butter-tint" className="bottom-[-2rem] right-[-6rem] w-[18rem] rotate-[10deg] lg:bottom-[-3.9rem] lg:right-[-9%] lg:w-[37.2rem]" />
+          <Scrap tint="bg-card/70" className="bottom-[12.25rem] left-[-7%] hidden w-[48rem] -rotate-[4deg] lg:block" />
+          <Scrap tint="bg-tk-mint-tint" className="bottom-[14.2rem] right-[14%] hidden w-[23.25rem] rotate-[7deg] lg:block" />
+          <Scrap tint="bg-tk-rose-tint" className="bottom-[14.8rem] right-[1%] hidden w-[16.25rem] -rotate-[9deg] lg:block" />
+          <span aria-hidden="true" className="tk-grain" />
+
+          <div className="flex flex-col items-center px-5 pt-[7.25rem] text-center lg:pt-[9.25rem]">
+            <h1 className="text-balance font-heading text-[clamp(2.875rem,1.993rem+3.619vw,5.25rem)] leading-[0.97] font-normal tracking-[-0.02em]">
+              <span className="block">Your menu, on</span>
+              <span className="block">
+                <em>every table.</em>
+              </span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-stone-600">
-              MENQUO turns your menu into a fast, mobile-first page your guests
-              open by scanning one code — and a dashboard where you update it in
-              seconds, without ever reprinting a thing.
-            </p>
-
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/sign-up"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-stone-950 px-8 text-base font-medium text-white shadow-[0_14px_30px_-12px_rgb(28_25_23/0.6)] transition-transform hover:-translate-y-0.5"
-              >
-                Start free
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href="/r/spice-garden-bangalore"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-stone-900/10 bg-white px-8 text-base font-medium text-stone-900 shadow-[0_10px_25px_-14px_rgb(28_25_23/0.4)] transition-transform hover:-translate-y-0.5"
-              >
-                See a live menu
-              </Link>
-            </div>
-
-            <div className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.18em] text-stone-500">
-              <span>Live at</span>
-              <Link
-                href="/r/spice-garden-bangalore"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900"
-              >
-                Spice Garden
-              </Link>
-              <span className="text-stone-300">/</span>
-              <span>Coastal Curry House</span>
-              <span className="text-stone-300">/</span>
-              <span className="text-stone-900">Yours, next</span>
-            </div>
-          </div>
-
-          {/* Collage of cards */}
-          <div className="relative mx-auto w-full max-w-[560px]">
-            <Tape className="-top-2 left-10 -rotate-3" />
-            <Tape className="-bottom-3 right-6 rotate-2" />
-
-            {/* Main menu board card */}
-            <div className="relative z-10 mx-auto w-full max-w-[400px] rotate-[0.6deg] rounded-[26px] border border-stone-900/5 bg-white p-5 shadow-[0_35px_70px_-30px_rgb(28_25_23/0.45)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone-500">
-                    Today · Spice Garden
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-medium text-stone-950">
-                    North Indian · Bangalore
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sage">
-                  <span className="size-1.5 rounded-full bg-sage" /> Live
-                </span>
-              </div>
-
-              <div className="mt-4 flex gap-1.5">
-                {['Starters', 'Mains', 'Breads'].map((c, i) => (
-                  <span
-                    key={c}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                      i === 0 ? 'bg-terracotta text-white' : 'bg-stone-100 text-stone-600'
-                    }`}
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-4 space-y-2.5">
-                {HERO_DISHES.map((dish) => (
-                  <div
-                    key={dish.name}
-                    className="flex items-center gap-3 rounded-2xl border border-stone-900/5 bg-white p-2.5"
-                  >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-lg">
-                      {dish.emoji}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 truncate text-sm font-medium text-stone-900">
-                        <span
-                          className={`inline-flex size-2.5 items-center justify-center rounded-[2px] border ${
-                            dish.veg ? 'border-sage' : 'border-red-600'
-                          }`}
-                        >
-                          <span
-                            className={`size-1 rounded-full ${dish.veg ? 'bg-sage' : 'bg-red-600'}`}
-                          />
-                        </span>
-                        {dish.name}
-                      </p>
-                      <p className="truncate text-xs text-stone-500">{dish.desc}</p>
-                    </div>
-                    <span className="text-sm font-bold text-stone-900">{dish.price}</span>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.2em] text-stone-400">
-                Updated 2 min ago · Powered by MENQUO
-              </p>
-            </div>
-
-            {/* Butter sold-out card */}
-            <div className="absolute -right-3 top-8 z-20 w-[168px] rotate-3 rounded-2xl bg-p-butter p-4 shadow-[0_20px_40px_-20px_rgb(28_25_23/0.5)] sm:-right-6">
-              <Tape className="-top-2.5 left-1/2 w-16 -translate-x-1/2 -rotate-2" />
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-stone-700">
-                  Sold out
-                </span>
-                <span className="relative h-5 w-9 rounded-full bg-stone-900/15">
-                  <span className="absolute right-0.5 top-0.5 size-4 rounded-full bg-stone-900" />
-                </span>
-              </div>
-              <p className="mt-3 font-serif text-sm font-medium text-stone-950">Paneer Tikka</p>
-              <p className="text-xs text-stone-700">₹280 · back tomorrow</p>
-            </div>
-
-            {/* Corn table QR card */}
-            <div className="absolute -left-3 bottom-8 z-20 w-[148px] -rotate-3 rounded-2xl bg-p-corn p-4 shadow-[0_20px_40px_-20px_rgb(28_25_23/0.5)] sm:-left-6">
-              <div className="rounded-xl bg-white/85 p-2.5">
-                <QRBlock />
-              </div>
-              <p className="mt-2.5 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-stone-800">
-                Table T03 · Scan
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ What it does */}
-      <section id="features" className="scroll-mt-28 px-6 sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <Eyebrow>What it does</Eyebrow>
-          <h2 className="mt-5 max-w-4xl font-serif text-4xl font-medium leading-[1.06] tracking-tight text-stone-950 sm:text-5xl lg:text-[3.4rem]">
-            Four things MENQUO does <em className="italic">properly.</em>
-          </h2>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ Band 01 · One menu (sage) */}
-      <section className="mt-14 bg-p-sage">
-        <div className="grid gap-10 px-6 py-20 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-28">
-          <div>
-            <Eyebrow>01 · One menu</Eyebrow>
-            <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-stone-950 sm:text-4xl">
-              One QR. <em className="italic">Every table.</em>
-            </h3>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-stone-700">
-              Print one code per table and it always opens your latest menu. New
-              dishes, new prices, sold-outs — your tables simply see the current
-              version, and the paper on the table never lies.
-            </p>
-          </div>
-          <div className="relative mx-auto grid w-full max-w-[520px] grid-cols-3 gap-3">
-            <Tape className="-top-4 left-1/4 -rotate-6" />
-            {['T01', 'T03', 'T05'].map((t, i) => (
-              <div
-                key={t}
-                className={`rounded-2xl border border-stone-900/5 bg-white p-3 shadow-[0_20px_40px_-22px_rgb(28_25_23/0.45)] ${
-                  ['-rotate-2', 'rotate-1', '-rotate-1'][i]
-                }`}
-              >
-                <div className="rounded-lg bg-white p-2">
-                  <QRBlock className="mx-auto w-14" />
-                </div>
-                <p className="mt-2.5 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-stone-500">
-                  Table {t}
-                </p>
-                <p className="text-center text-[11px] font-medium text-stone-900">Scan for menu</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ Band 02 · Live updates (butter) */}
-      <section className="bg-p-butter">
-        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-28">
-          <div className="max-w-xl">
-            <Eyebrow>02 · Live updates</Eyebrow>
-            <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-stone-950 sm:text-4xl">
-              Sold out in <em className="italic">seconds.</em>
-            </h3>
-            <p className="mt-4 text-base leading-relaxed text-stone-700">
-              An item runs out, or the special lands late? Toggle it off — or
-              change the price — and every table on the floor sees it the moment
-              you save. No reprints, no chalkboard scramble.
-            </p>
-          </div>
-
-          <div className="relative mt-10 max-w-2xl rounded-[26px] border border-stone-900/5 bg-white p-5 shadow-[0_30px_60px_-28px_rgb(28_25_23/0.5)] sm:p-6">
-            <Tape className="-top-3 right-10 -rotate-3" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone-500">
-              Today&apos;s changes · 3
-            </p>
-            <div className="mt-4 space-y-3">
-              {CHANGE_ROWS.map((row) => (
-                <div
-                  key={row.name}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-stone-900/5 bg-stone-50 px-4 py-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-stone-900">{row.name}</p>
-                    <p className="text-xs text-stone-500">{row.note}</p>
-                  </div>
-                  <span
-                    className={`relative h-5 w-9 shrink-0 rounded-full ${
-                      row.on ? 'bg-sage' : 'bg-stone-300'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 size-4 rounded-full bg-white shadow ${
-                        row.on ? 'right-0.5' : 'left-0.5'
-                      }`}
-                    />
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-stone-400">
-              Changes appear on every table instantly
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ Band 03 · Go live (rose) */}
-      <section id="how-it-works" className="scroll-mt-28 bg-p-rose">
-        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-28">
-          <div className="max-w-xl">
-            <Eyebrow>03 · Go live</Eyebrow>
-            <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-stone-950 sm:text-4xl">
-              Live in <em className="italic">three steps.</em>
-            </h3>
-            <p className="mt-4 text-base leading-relaxed text-stone-700">
-              From a blank account to a menu on the floor in about ten minutes.
-              No apps, no printers, no wait.
-            </p>
-          </div>
-
-          <div className="relative mt-12 grid gap-6 md:grid-cols-3">
-            <Tape className="-top-4 left-1/2 w-32 -translate-x-1/2 -rotate-2" />
-            {STEPS.map((step, i) => (
-              <div
-                key={step.number}
-                className={`relative rounded-[26px] border border-stone-900/5 bg-white p-7 shadow-[0_24px_50px_-26px_rgb(28_25_23/0.5)] ${
-                  ['-rotate-1', 'rotate-1', '-rotate-1'][i]
-                }`}
-              >
-                <span className="font-serif text-5xl font-medium text-terracotta">{step.number}</span>
-                <h4 className="mt-3 font-serif text-xl font-medium text-stone-950">{step.title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600">{step.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 flex justify-center">
             <Link
               href="/sign-up"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-stone-950 px-8 text-base font-medium text-white shadow-[0_14px_30px_-12px_rgb(28_25_23/0.6)] transition-transform hover:-translate-y-0.5"
+              data-tk-hover="press"
+              className="mt-[1.875rem] inline-flex h-[3.375rem] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-card px-[1.875rem] text-[1.0625rem] font-medium leading-none text-foreground shadow-tk-sm"
             >
-              Create your restaurant
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <span>Start a free trial</span>
             </Link>
+          </div>
+
+          {/* App mock — menu dashboard, Collage week-board structure */}
+          <div
+            role="img"
+            aria-label="The MENQUO dashboard showing Spice Garden's live menu with starters, mains, breads and drinks, and a sold-out switch."
+            className="mt-14 flex h-[21.125rem] w-[min(56.25rem,calc(100%-2.5rem))] overflow-hidden rounded-t-tk-xl bg-card text-[0.8125rem] leading-snug text-card-foreground shadow-tk-sm lg:mt-auto"
+          >
+            {/* Sidebar */}
+            <div className="w-48 shrink-0 border-r border-border bg-muted px-3 py-3.5 max-[48rem]:hidden">
+              <div className="flex gap-[7px] px-1 pb-4 pt-0.5">
+                <span className="size-[11px] rounded-full bg-tk-rose-edge" />
+                <span className="size-[11px] rounded-full bg-tk-butter-edge" />
+                <span className="size-[11px] rounded-full bg-tk-mint-edge" />
+              </div>
+              <div className="flex h-8 items-center gap-2 rounded-tk-sm px-2 font-semibold text-foreground">
+                <span className="size-[18px] rounded-[5px] bg-tk-butter-edge" />
+                <span>Spice Garden</span>
+              </div>
+              <div className="mt-2.5">
+                {['Menu', 'Tables', 'QR codes', 'Sold out'].map((item, i) => (
+                  <div
+                    key={item}
+                    className={`flex h-8 items-center rounded-tk-sm px-2 ${
+                      i === 0 ? 'bg-foreground font-medium text-background' : ''
+                    }`}
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+              <div className="mx-2 mb-1.5 mt-4 text-[0.71875rem] font-semibold text-muted-foreground">
+                Today
+              </div>
+              <div className="flex h-8 items-center rounded-tk-sm px-2">Lunch service</div>
+              <div className="flex h-8 items-center rounded-tk-sm px-2">Dinner service</div>
+            </div>
+
+            {/* Board */}
+            <div className="min-w-0 flex-1">
+              <div className="px-[1.125rem] pt-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-[1.875rem] items-center rounded-tk-sm bg-muted px-3 font-medium text-foreground">
+                    Lunch · Live menu
+                  </span>
+                  <span className="inline-flex h-[1.875rem] items-center rounded-full bg-primary px-3.5 font-medium text-primary-foreground">
+                    Publish changes
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {MENU_COLUMNS.map((col) => (
+                    <div key={col.name} className="grid content-start gap-2.5">
+                      <span className="text-xs font-semibold text-muted-foreground">{col.name}</span>
+                      {col.items.map((item) => (
+                        <span
+                          key={item.name}
+                          className={`block rounded-[0.625rem] border-[1.5px] px-3 py-2.5 ${
+                            item.tint
+                              ? 'border-tk-butter-edge bg-tk-butter-tint'
+                              : item.mint
+                                ? 'border-tk-mint-edge bg-tk-mint-tint'
+                                : item.rose
+                                  ? 'border-tk-rose-edge bg-tk-rose-tint'
+                                  : item.lilac
+                                    ? 'border-tk-lilac-edge bg-tk-lilac-tint'
+                                    : 'border-foreground bg-card'
+                          }`}
+                        >
+                          <span className="block font-semibold text-foreground">{item.name}</span>
+                          <span className="mt-0.5 block text-xs text-foreground">{item.price}</span>
+                          <span className="mt-1.5 block truncate text-[0.71875rem] text-muted-foreground">
+                            {item.note}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------ Band 04 · It prints (corn) */}
-      <section className="bg-p-corn">
-        <div className="grid gap-10 px-6 py-20 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-28">
-          <div className="order-2 lg:order-1">
-            <Eyebrow>04 · It prints</Eyebrow>
-            <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-stone-950 sm:text-4xl">
-              Print it <em className="italic">once.</em>
-            </h3>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-stone-700">
-              Download print-ready PNGs — a main menu code and one per table —
-              sized for the table tents you already own. The code is stable, so
-              a menu that changes weekly still rides on a QR you printed in
-              February.
-            </p>
-          </div>
+      {/* ------------------------------------------------ Name strip */}
+      <section className="py-12 lg:py-14">
+        <div className="mx-auto w-full max-w-[77.5rem] px-5 sm:px-8 lg:px-10">
+          <h2 className="text-center font-mono text-xs uppercase leading-none tracking-[0.08em] text-muted-foreground">
+            Live at tables near you
+          </h2>
+          <ul className="mt-8 grid grid-cols-2 items-center gap-x-6 gap-y-7 text-center text-foreground sm:grid-cols-3 lg:flex lg:justify-between lg:gap-x-8">
+            <li className="font-heading text-[1.75rem] leading-[1.05] tracking-[-0.01em] lg:whitespace-nowrap">
+              Spice Garden
+            </li>
+            <li className="font-heading text-[1.9375rem] leading-[1.05] italic lg:whitespace-nowrap">
+              Coastal Curry House
+            </li>
+            <li className="text-[0.78125rem] leading-[1.05] font-bold uppercase tracking-[0.16em] lg:whitespace-nowrap">
+              Tandoori Trails
+            </li>
+            <li className="font-mono text-[0.9375rem] leading-[1.05] lowercase tracking-[-0.02em] lg:whitespace-nowrap">
+              Butter &amp; Blade
+            </li>
+            <li className="font-mono text-[0.8125rem] leading-[1.05] uppercase tracking-[0.2em] lg:whitespace-nowrap">
+              Yours, next
+            </li>
+          </ul>
+        </div>
+      </section>
 
-          <div className="order-1 lg:order-2">
-            <div className="relative mx-auto max-w-[440px] rounded-[26px] border border-stone-900/5 bg-white p-5 shadow-[0_30px_60px_-28px_rgb(28_25_23/0.5)] sm:p-6">
-              <Tape className="-top-3 left-8 -rotate-2" />
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone-500">
-                Downloads · Print-ready
-              </p>
-              <div className="mt-4 space-y-2.5">
-                {DOWNLOADS.map((file) => (
+      {/* ------------------------------------------------ Features (four pastel panels) */}
+      <section id="features" className="scroll-mt-32 py-16 lg:py-[5.5rem]">
+        <div className="mx-auto w-full max-w-[77.5rem] px-5 sm:px-8 lg:px-10">
+          <SectionHead
+            eyebrow="What it does"
+            title={
+              <>
+                Four things MENQUO does <em>properly.</em>
+              </>
+            }
+            sub="No dashboards to learn. These are the parts of running a menu that MENQUO handles end to end."
+          />
+
+          <div className="mt-12 grid gap-4 lg:grid-cols-12">
+            {/* 01 · One menu (mint, wide) */}
+            <article className="relative isolate flex min-h-[20.25rem] flex-wrap items-center gap-6 overflow-hidden rounded-tk-panel bg-tk-mint p-7 sm:p-8 lg:col-span-7">
+              <span aria-hidden="true" className="tk-grain" />
+              <div className="min-w-0 flex-[14.5rem]">
+                <Eyebrow className="text-foreground">01 · One menu</Eyebrow>
+                <h3 className="mt-3.5 text-balance font-heading text-[clamp(1.875rem,1.736rem+0.571vw,2.25rem)] leading-[1.02] font-normal tracking-[-0.015em]">
+                  One QR. Every table.
+                </h3>
+                <p className="mt-3 text-[0.96875rem] leading-normal text-foreground/80">
+                  Print one code per table and it always opens your latest menu.
+                  New dishes, new prices, sold-outs — the paper on the table never
+                  lies.
+                </p>
+              </div>
+              <div
+                role="img"
+                aria-label="A live lunch menu card next to a table-tent QR that opens the same menu."
+                className="relative h-[13.5rem] min-w-0 flex-[18.75rem]"
+              >
+                <div className="absolute top-0 right-[-0.75rem] left-[2.125rem] -rotate-[5deg] rounded-tk-2xl bg-card p-4 text-[0.8125rem] leading-snug text-card-foreground opacity-95 shadow-tk-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="font-semibold text-foreground">Lunch menu</span>
+                    <span className="text-muted-foreground">8:02 pm</span>
+                  </div>
+                  <div className="mt-3 space-y-1.5">
+                    {HERO_MOCK_ROWS.map((row) => (
+                      <div key={row.name} className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0 truncate text-foreground">{row.name}</span>
+                        <span className="tabular-nums text-muted-foreground">{row.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="absolute top-[4.875rem] right-[0.875rem] left-0 rotate-[2.5deg] rounded-tk-2xl bg-card p-4 text-[0.8125rem] leading-snug text-card-foreground shadow-tk-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="font-semibold text-foreground">Table T03</span>
+                    <span className="text-muted-foreground">QR live</span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <QRBlock className="w-12 shrink-0" />
+                    <p className="text-muted-foreground">
+                      Scan opens today&apos;s menu — never a reprint.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* 02 · Live updates (butter) */}
+            <article className="relative isolate flex min-h-[20.25rem] flex-col justify-between gap-6 overflow-hidden rounded-tk-panel bg-tk-butter p-7 sm:p-8 lg:col-span-5">
+              <span aria-hidden="true" className="tk-grain" />
+              <div>
+                <Eyebrow className="text-foreground">02 · Live updates</Eyebrow>
+                <h3 className="mt-3.5 text-balance font-heading text-[clamp(1.875rem,1.736rem+0.571vw,2.25rem)] leading-[1.02] font-normal tracking-[-0.015em]">
+                  Sold out in seconds.
+                </h3>
+              </div>
+              <div
+                role="img"
+                aria-label="Today's changes: paneer tikka sold out at 8:02 pm, butter chicken repriced, masala chai live."
+                className="grid gap-2.5 rounded-tk-2xl bg-card p-4 text-[0.8125rem] leading-snug text-card-foreground shadow-tk-sm"
+              >
+                <div className="flex justify-between gap-3">
+                  <span className="font-semibold text-foreground">Today&apos;s changes</span>
+                  <span className="text-muted-foreground">3 live</span>
+                </div>
+                {CHANGE_ROWS.map((row) => (
                   <div
-                    key={file.name}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-stone-900/5 bg-stone-50 px-4 py-3"
+                    key={row.name}
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-3 py-2.5"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-stone-900">{file.name}</p>
-                      <p className="text-xs text-stone-500">{file.meta}</p>
-                    </div>
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-stone-950 text-white">
-                      <Download className="size-4" />
+                    <span className="min-w-0">
+                      <span className="block font-medium text-foreground">{row.name}</span>
+                      <span className="block text-[0.71875rem] text-muted-foreground">{row.note}</span>
+                    </span>
+                    <span
+                      className={`relative h-5 w-9 shrink-0 rounded-full ${row.on ? 'bg-foreground' : 'bg-secondary'}`}
+                    >
+                      <span
+                        className={`absolute top-0.5 size-4 rounded-full bg-card shadow-sm ${
+                          row.on ? 'right-0.5' : 'left-0.5'
+                        }`}
+                      />
                     </span>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-stone-400">
-                Print once · The code follows your menu
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+            </article>
 
-      {/* ------------------------------------------------ Partners (ink) */}
-      <section id="partners" className="scroll-mt-28 bg-stone-950">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
-          <div>
-            <Eyebrow className="text-stone-400">MENQUO Partners · Recurring revenue</Eyebrow>
-            <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl">
-              You set the price. <em className="italic">Keep the share.</em>
-            </h3>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-300">
-              Freelancers, agencies and local IT providers use MENQUO to onboard
-              restaurants, configure their menus and earn a share every month.
-            </p>
-            <ul className="mt-7 space-y-3 text-sm text-stone-300">
-              {PARTNER_BULLETS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10">
-                    <Check className="size-3 text-stone-100" strokeWidth={3} />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link
-                href="/sign-up?type=partner"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-base font-medium text-stone-950 transition-transform hover:-translate-y-0.5"
+            {/* 03 · It prints (lilac) */}
+            <article className="relative isolate flex min-h-[20.25rem] flex-col justify-between gap-6 overflow-hidden rounded-tk-panel bg-tk-lilac p-7 sm:p-8 lg:col-span-5">
+              <span aria-hidden="true" className="tk-grain" />
+              <div>
+                <Eyebrow className="text-foreground">03 · It prints</Eyebrow>
+                <h3 className="mt-3.5 text-balance font-heading text-[clamp(1.875rem,1.736rem+0.571vw,2.25rem)] leading-[1.02] font-normal tracking-[-0.015em]">
+                  Print it once.
+                </h3>
+                <p className="mt-3 text-[0.96875rem] leading-normal text-foreground/80">
+                  Print-ready PNGs sized for the table tents you already own. A
+                  menu that changes weekly still rides on the code you printed in
+                  February.
+                </p>
+              </div>
+              <div
+                role="img"
+                aria-label="Download list: menu-qr.png, table-t03-qr.png and table-t05-qr.png, all print-ready."
+                className="rounded-tk-2xl bg-card p-4 text-[0.8125rem] leading-snug text-card-foreground shadow-tk-sm"
               >
-                Become a partner
-              </Link>
-              <span className="max-w-[220px] text-xs leading-relaxed text-stone-400">
-                Payouts go live with our payment provider integration.
-              </span>
-            </div>
-          </div>
-
-          <div className="relative">
-            <Tape className="-top-3 right-10 rotate-2" />
-            <div className="rounded-[26px] bg-white p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone-500">
-                Example monthly split
-              </p>
-              <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between rounded-2xl bg-stone-100 px-4 py-3.5">
-                  <span className="text-sm text-stone-600">You charge the restaurant</span>
-                  <span className="font-serif text-xl font-medium text-stone-950">₹599</span>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl bg-stone-50 px-4 py-3">
-                  <span className="text-sm text-stone-500">MENQUO platform fee</span>
-                  <span className="text-sm font-semibold text-stone-600">− ₹99</span>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl bg-sage px-4 py-4 text-white shadow-lg">
-                  <span className="text-sm font-medium">Your monthly share</span>
-                  <span className="font-serif text-2xl font-semibold">₹500</span>
+                <p className="font-semibold text-foreground">Downloads · Print-ready</p>
+                <div className="mt-3 space-y-2">
+                  {DOWNLOADS.map((file) => (
+                    <div key={file.name} className="flex items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium text-foreground">{file.name}</span>
+                        <span className="block text-[0.71875rem] text-muted-foreground">{file.meta}</span>
+                      </span>
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary">
+                        <Download className="size-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <p className="mt-4 text-[11px] leading-relaxed text-stone-500">
-                Illustrative example. You choose the customer price per client;
-                the platform fee is set per partner agreement.
-              </p>
-            </div>
+            </article>
+
+            {/* 04 · Partners (sky, wide) */}
+            <article
+              id="partners"
+              className="relative isolate flex min-h-[20.25rem] flex-wrap items-start gap-6 overflow-hidden rounded-tk-panel bg-tk-sky p-7 scroll-mt-32 sm:p-8 lg:col-span-7"
+            >
+              <span aria-hidden="true" className="tk-grain" />
+              <div className="min-w-0 flex-[14.5rem]">
+                <Eyebrow className="text-foreground">04 · MENQUO Partners</Eyebrow>
+                <h3 className="mt-3.5 text-balance font-heading text-[clamp(1.875rem,1.736rem+0.571vw,2.25rem)] leading-[1.02] font-normal tracking-[-0.015em]">
+                  You set the price. Keep the share.
+                </h3>
+                <p className="mt-3 text-[0.96875rem] leading-normal text-foreground/80">
+                  Freelancers, agencies and local IT providers onboard restaurants
+                  on MENQUO and earn a share every month — without ever touching
+                  the restaurant&apos;s money.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/sign-up?type=partner"
+                    data-tk-hover="press"
+                    className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium leading-none text-primary-foreground"
+                  >
+                    <span>Become a partner</span>
+                  </Link>
+                  <span className="max-w-[220px] text-xs leading-relaxed text-foreground/70">
+                    Payouts go live with our payment provider integration.
+                  </span>
+                </div>
+              </div>
+              <div
+                role="img"
+                aria-label="An example monthly split: the partner charges ₹599, MENQUO takes a ₹99 platform fee, the partner keeps ₹500."
+                className="min-w-0 flex-[16rem] rounded-tk-2xl bg-card p-4 text-[0.8125rem] leading-snug text-card-foreground shadow-tk-sm sm:p-5"
+              >
+                <p className="font-semibold text-foreground">Example monthly split</p>
+                <div className="mt-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3.5">
+                    <span className="text-muted-foreground">You charge the restaurant</span>
+                    <span className="font-heading text-xl text-foreground">₹599</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
+                    <span className="text-muted-foreground">MENQUO platform fee</span>
+                    <span className="font-semibold text-muted-foreground">− ₹99</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-4 text-primary-foreground">
+                    <span className="font-medium">Your monthly share</span>
+                    <span className="font-heading text-2xl font-semibold">₹500</span>
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                  Illustrative example. You choose the customer price per client;
+                  the platform fee is set per partner agreement.
+                </p>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------ Pricing */}
-      <section id="pricing" className="scroll-mt-28 px-6 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <Eyebrow>Pricing</Eyebrow>
-            <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-tight text-stone-950 sm:text-5xl">
-              Plans that start at <em className="italic">₹99.</em>
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-stone-600">
-              Start with a 14-day free trial. Upgrade, downgrade or cancel
-              whenever you like.
-            </p>
-          </div>
+      {/* ------------------------------------------------ How it works (rose panel, 3 step cards) */}
+      <section id="how-it-works" className="scroll-mt-32 py-16 lg:py-[5.5rem]">
+        <div className="mx-auto w-full max-w-[77.5rem] px-5 sm:px-8 lg:px-10">
+          <SectionHead
+            eyebrow="Getting started"
+            title={
+              <>
+                Ten minutes to set up, <em>then it runs itself.</em>
+              </>
+            }
+            sub="From a blank account to a menu on the floor in about ten minutes. No apps to install, no printers to configure."
+          />
 
-          <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">
-            {planPreviews.map((plan) => {
-              const featured = plan.key === 'ordering';
-              return (
-                <div
-                  key={plan.key}
-                  className={`relative flex flex-col rounded-[26px] border bg-white p-7 ${
-                    featured
-                      ? 'border-stone-950 shadow-[0_35px_70px_-30px_rgb(28_25_23/0.5)]'
-                      : 'border-stone-900/10 shadow-[0_1px_2px_rgb(28_25_23/0.05)]'
+          <div className="relative isolate mt-12 overflow-hidden rounded-tk-panel bg-tk-rose px-4 py-10 sm:px-8 lg:px-12 lg:py-16">
+            <Scrap tint="bg-tk-sky-tint" className="top-[-10rem] left-[-5rem] hidden w-[22rem] -rotate-[10deg] lg:block" />
+            <Scrap tint="bg-tk-sky-tint" className="bottom-[-9rem] right-[-6rem] hidden w-[30rem] rotate-[7deg] lg:block" />
+            <span aria-hidden="true" className="tk-grain" />
+
+            <ol className="grid gap-7 lg:grid-cols-3">
+              {STEPS.map((step, i) => (
+                <li
+                  key={step.title}
+                  className={`relative flex min-w-0 flex-col rounded-tk-3xl bg-card p-7 shadow-tk-sm ${
+                    ['lg:-rotate-[1deg]', 'lg:rotate-[1deg]', 'lg:-rotate-[0.5deg]'][i]
                   }`}
                 >
-                  {featured && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg] rounded-[3px] bg-p-butter px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-stone-800 shadow-sm">
-                      Most popular
-                    </span>
-                  )}
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
-                    {plan.name}
-                  </p>
-                  <p className="mt-2 min-h-[2.5rem] text-sm text-stone-500">{plan.description}</p>
-                  <p className="mt-4 flex items-baseline gap-1">
-                    <span className="font-serif text-5xl font-medium text-stone-950">
-                      {formatINR(plan.price)}
-                    </span>
-                    <span className="text-sm text-stone-500">/ month</span>
-                  </p>
-                  <ul className="mt-6 flex-1 space-y-2.5">
-                    {plan.features.slice(0, 5).map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm text-stone-700">
-                        <Check className="mt-0.5 size-4 shrink-0 text-sage" strokeWidth={2.5} />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href="/sign-up"
-                    className={`mt-7 inline-flex h-11 w-full items-center justify-center rounded-full text-sm font-medium ${
-                      featured
-                        ? 'bg-stone-950 text-white hover:bg-stone-800'
-                        : 'border border-stone-200 bg-white text-stone-900 hover:bg-stone-100'
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-[-0.75rem] left-1/2 h-6 w-24 -translate-x-1/2 ${step.tape} ${
+                      ['-rotate-[3deg]', 'rotate-[2deg]', '-rotate-[2deg]'][i]
                     }`}
-                  >
-                    Start free trial
-                  </Link>
-                </div>
-              );
-            })}
+                  />
+                  <div className="flex items-start justify-between gap-4">
+                    <p className="mt-1.5 font-mono text-xs uppercase leading-none tracking-[0.08em] text-muted-foreground">
+                      {step.when}
+                    </p>
+                    <span aria-hidden="true" className="font-heading text-[4.5rem] leading-[0.72] italic text-foreground">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-9 font-heading text-[1.625rem] leading-[1.08] font-normal tracking-[-0.01em]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 mb-7 text-[0.96875rem] leading-normal text-muted-foreground">
+                    {step.body}
+                  </p>
+                  <span className="mt-auto inline-flex h-[1.625rem] shrink-0 items-center self-start rounded-full bg-secondary px-2.5 text-[0.8125rem] font-medium leading-none whitespace-nowrap text-secondary-foreground">
+                    {step.tag}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
-
-          <p className="mt-8 text-center text-sm text-stone-500">
-            Want the full comparison?{' '}
-            <Link href="/pricing" className="font-medium text-stone-950 underline underline-offset-4">
-              See all plans &amp; features
-            </Link>
-          </p>
         </div>
       </section>
 
-      {/* ------------------------------------------------ Testimonials */}
-      <section className="px-6 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <Eyebrow>From the floor</Eyebrow>
-          <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-tight text-stone-950 sm:text-5xl">
-            Restaurants keep their <em className="italic">tables busy.</em>
-          </h2>
+      {/* ------------------------------------------------ Kind words (masonry quotes) */}
+      <section id="kind-words" className="scroll-mt-32 py-16 lg:py-[5.5rem]">
+        <div className="mx-auto w-full max-w-[77.5rem] px-5 sm:px-8 lg:px-10">
+          <SectionHead
+            eyebrow="Kind words"
+            title={
+              <>
+                Restaurants that keep their <em>tables busy.</em>
+              </>
+            }
+            sub="Notes from restaurant teams running their menus on MENQUO. Nobody was paid, and nobody was asked twice."
+          />
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {QUOTES.map((quote, i) => (
+          <div className="mt-12 gap-4 columns-2 lg:columns-3">
+            {QUOTES.map((quote) => (
               <figure
                 key={quote.name}
-                className={`rounded-[26px] p-7 shadow-[0_25px_50px_-28px_rgb(28_25_23/0.45)] sm:p-8 ${quote.tint} ${
-                  ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'][i]
-                }`}
+                className={`relative isolate mb-4 break-inside-avoid overflow-hidden rounded-tk-panel p-7 ${quote.tint} ${quote.rotate}`}
               >
-                <blockquote className="font-serif text-xl font-medium leading-snug text-stone-950 sm:text-2xl">
-                  “{quote.text}”
+                <span aria-hidden="true" className="tk-grain" />
+                <blockquote className="text-pretty font-heading text-[1.625rem] leading-[1.12] tracking-[-0.01em]">
+                  {quote.text}
                 </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-white font-bold text-stone-900 shadow-sm">
-                    {quote.initial}
+                <figcaption className="mt-7 flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card font-heading text-[1.375rem] leading-none"
+                  >
+                    {quote.name.charAt(0)}
                   </span>
-                  <span>
-                    <span className="block text-sm font-semibold text-stone-900">{quote.name}</span>
-                    <span className="block text-xs text-stone-600">{quote.role}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.9375rem] font-semibold leading-snug text-foreground">
+                      {quote.name}
+                    </span>
+                    <span className="block text-sm leading-snug text-foreground/75">{quote.role}</span>
                   </span>
                 </figcaption>
               </figure>
@@ -595,66 +486,93 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ FAQ */}
-      <section className="px-6 pb-20 sm:px-8 lg:pb-28">
-        <div className="mx-auto max-w-3xl">
-          <Eyebrow>Questions</Eyebrow>
-          <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.06] tracking-tight text-stone-950 sm:text-5xl">
-            Asked <em className="italic">often.</em>
-          </h2>
+      {/* ------------------------------------------------ Questions (sticky head + accordion) */}
+      <section id="questions" className="scroll-mt-32 py-16 lg:py-[5.5rem]">
+        <div className="mx-auto grid w-full max-w-[77.5rem] items-start gap-x-16 gap-y-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-10">
+          <div className="max-w-[46rem] lg:sticky lg:top-32 lg:col-span-5">
+            <Eyebrow className="text-muted-foreground">Questions</Eyebrow>
+            <h2 className="mt-4 text-balance font-heading text-[clamp(2.375rem,1.771rem+2.476vw,4rem)] leading-none font-normal tracking-[-0.02em]">
+              Asked often, <em>answered here.</em>
+            </h2>
+            <p className="mt-5 max-w-[25em] text-pretty text-[1.0625rem] leading-normal text-muted-foreground">
+              Something else on your mind?{' '}
+              <a
+                href="mailto:hello@menquo.in"
+                className="font-medium text-foreground underline underline-offset-[3px]"
+              >
+                Write to us
+              </a>{' '}
+              — we reply as ourselves.
+            </p>
+            <span className="mt-7 inline-flex h-[1.875rem] -rotate-3 items-center rounded-tk-sm bg-tk-butter px-3 font-heading text-lg leading-none whitespace-nowrap italic">
+              a person, not a bot
+            </span>
+          </div>
 
-          <div className="mt-10 space-y-4">
-            {FAQS.map((item) => (
+          <div className="grid gap-3 lg:col-span-7">
+            {FAQS.map((item, i) => (
               <details
                 key={item.q}
-                className="group rounded-[22px] border border-stone-900/5 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.05)] sm:p-7"
+                open={i === 0}
+                className="group rounded-tk-3xl bg-card shadow-tk-sm"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                  <h3 className="font-serif text-xl font-medium text-stone-950 sm:text-2xl">
+                <summary className="flex cursor-pointer list-none items-center gap-4 rounded-tk-3xl py-[1.125rem] pr-[1.125rem] pl-6 sm:pl-7 [&::-webkit-details-marker]:hidden">
+                  <h3 className="flex-1 font-heading text-2xl leading-[1.12] font-normal tracking-[-0.01em]">
                     {item.q}
                   </h3>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700 group-open:hidden">
-                    <Plus className="size-4" />
-                  </span>
-                  <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-p-butter text-stone-950 group-open:grid">
-                    <X className="size-4" />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground transition-transform duration-200 group-open:rotate-45">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5">
+                      <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                    </svg>
                   </span>
                 </summary>
-                <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base">{item.a}</p>
+                <p className="max-w-[38em] pt-0 pb-6 pl-6 pr-8 leading-normal text-muted-foreground sm:pl-7">
+                  {item.a}
+                </p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------ Final CTA */}
-      <section className="border-t border-stone-900/5 px-6 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-stone-950 sm:text-5xl">
-            Ready to put your menu on <em className="italic">every table?</em>
-          </h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
-            Setup takes about ten minutes. The QR you print in February will
-            still be right in December.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/sign-up"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-stone-950 px-8 text-base font-medium text-white shadow-[0_14px_30px_-12px_rgb(28_25_23/0.6)] transition-transform hover:-translate-y-0.5"
-            >
-              Start free
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-stone-900/10 bg-white px-8 text-base font-medium text-stone-900 transition-transform hover:-translate-y-0.5"
-            >
-              View pricing
-            </Link>
+      {/* ------------------------------------------------ Final CTA (sky panel) */}
+      <section className="p-2 sm:p-3 lg:p-5">
+        <div className="relative isolate mx-auto flex max-w-[110rem] flex-col items-center overflow-hidden rounded-tk-panel bg-tk-sky px-5 pt-16 pb-36 text-center lg:pt-[6.5rem] lg:pb-80">
+          <Scrap tint="bg-tk-lilac-tint" className="bottom-[-3.5rem] left-[-5.5rem] w-[16rem] -rotate-[8deg] lg:bottom-[-8.5rem] lg:left-[-7rem] lg:w-[33rem]" />
+          <Scrap tint="bg-tk-butter-tint" className="bottom-[-3rem] right-[-6rem] w-[17rem] rotate-[10deg] lg:bottom-[-9.5rem] lg:right-[-8rem] lg:w-[35rem]" />
+          <Scrap tint="bg-card/70" className="bottom-[-2.5rem] left-[14%] hidden w-[44rem] -rotate-[3deg] lg:block" />
+          <Scrap tint="bg-tk-mint-tint" className="bottom-[1rem] right-[16%] hidden w-[21rem] rotate-[7deg] lg:block" />
+          <Scrap tint="bg-tk-rose-tint" className="bottom-[2.5rem] left-[44%] hidden w-[15rem] rotate-[5deg] lg:block" />
+          <span aria-hidden="true" className="tk-grain" />
+
+          <div className="flex flex-col items-center">
+            <Eyebrow className="text-foreground">Start today</Eyebrow>
+            <h2 className="mt-4 text-balance font-heading text-[clamp(2.375rem,1.771rem+2.476vw,4rem)] leading-none font-normal tracking-[-0.02em]">
+              Your next menu takes <em>ten minutes.</em>
+            </h2>
+            <p className="mt-4 max-w-[28em] text-pretty text-[1.0625rem] leading-normal text-foreground/80">
+              A 14-day free trial for your restaurant. No card to start — and the
+              QR you print in February will still be right in December.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/sign-up"
+                data-tk-hover="press"
+                className="inline-flex h-[3.375rem] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-primary px-[1.875rem] text-[1.0625rem] font-medium leading-none text-primary-foreground"
+              >
+                <span>Start a free trial</span>
+              </Link>
+              <Link
+                href="/r/spice-garden-bangalore"
+                target="_blank"
+                rel="noreferrer"
+                data-tk-hover="press"
+                className="inline-flex h-[3.375rem] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-card px-[1.875rem] text-[1.0625rem] font-medium leading-none text-foreground shadow-tk-sm"
+              >
+                <span>See a live menu</span>
+              </Link>
+            </div>
           </div>
-          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-500">
-            14-day trial · No card required · Live in under five minutes
-          </p>
         </div>
       </section>
     </main>
@@ -663,32 +581,39 @@ export default async function LandingPage() {
 
 /* ---------------------------------------------------------------- Data */
 
-const HERO_DISHES = [
-  { name: 'Paneer Tikka', desc: 'Char-grilled cottage cheese', price: '₹280', emoji: '🧀', veg: true },
-  { name: 'Butter Chicken', desc: 'Creamy tomato & butter gravy', price: '₹420', emoji: '🍛', veg: false },
-  { name: 'Garlic Naan', desc: 'Tandoor-baked, garlic butter', price: '₹70', emoji: '🫓', veg: true },
+/** Mock rows for the "One menu" feature card. */
+const HERO_MOCK_ROWS = [
+  { name: 'Paneer Tikka', price: '₹280' },
+  { name: 'Butter Chicken', price: '₹420' },
+  { name: 'Garlic Naan', price: '₹70' },
 ];
 
 const STEPS = [
   {
-    number: '01',
+    when: 'Minute one',
     title: 'Create your restaurant',
     body: 'Tell us your restaurant name and city. Your menu page is ready instantly.',
+    tag: 'Two minutes',
+    tape: 'bg-tk-butter',
   },
   {
-    number: '02',
+    when: 'Minute two',
     title: 'Add your menu',
     body: 'Organise categories, add dishes, prices and dietary labels. Publish with one save.',
+    tag: 'Five minutes',
+    tape: 'bg-tk-sky',
   },
   {
-    number: '03',
+    when: 'Minute ten',
     title: 'Print your QR',
-    body: 'Download your QR code, put it on the table, and let guests browse.',
+    body: 'Download print-ready codes, put them on the table, and let guests browse.',
+    tag: 'Live at every table',
+    tape: 'bg-tk-mint',
   },
 ];
 
 const CHANGE_ROWS = [
-  { name: 'Paneer Tikka', note: 'Marked sold out · 8:02 pm', on: false },
+  { name: 'Paneer Tikka', note: 'Sold out · 8:02 pm', on: false },
   { name: 'Butter Chicken', note: 'Price changed · ₹380 → ₹420', on: true },
   { name: 'Masala Chai', note: 'Live · no changes', on: true },
 ];
@@ -699,41 +624,48 @@ const DOWNLOADS = [
   { name: 'table-t05-qr.png', meta: 'Table T05 · 600 × 600 · print-ready' },
 ];
 
-const PARTNER_BULLETS = [
-  'Set your own customer-facing price for every client',
-  'Keep a monthly share on each active restaurant',
-  'Configure menus, QR codes and invites from one partner dashboard',
-  'Ownership always transfers to the restaurant owner when they claim',
-];
-
 const QUOTES = [
   {
-    tint: 'bg-p-butter',
-    initial: 'R',
+    tint: 'bg-tk-butter',
+    rotate: '-rotate-[1deg]',
     name: 'Ritu Sharma',
     role: 'Owner · Spice Garden, Bangalore',
     text: 'The QR went on the table in February. We have changed the menu eleven times since. Guests have noticed the new dishes — not the plumbing.',
   },
   {
-    tint: 'bg-p-lav',
-    initial: 'A',
+    tint: 'bg-tk-sky',
+    rotate: 'rotate-[1deg]',
     name: 'Arjun Mehta',
     role: 'MENQUO partner · 6 restaurants',
     text: 'I set the price each client pays. My share shows up on the dashboard every month — and I never touch their money.',
   },
   {
-    tint: 'bg-p-corn',
-    initial: 'F',
+    tint: 'bg-tk-mint',
+    rotate: 'rotate-[0.5deg]',
     name: 'Farah Khan',
     role: 'Head of F&B · Coastal Curry House',
     text: 'The paneer sold out at eight. I tapped one switch and it was gone before the last table finished ordering.',
   },
   {
-    tint: 'bg-p-rose',
-    initial: 'D',
+    tint: 'bg-tk-lilac',
+    rotate: '-rotate-[1deg]',
     name: 'Dev Patel',
     role: 'Manager · two locations',
     text: 'My staff sees exactly what it should — prices, specials, sold-outs. One menu, and it is always the current one.',
+  },
+  {
+    tint: 'bg-tk-rose',
+    rotate: 'rotate-[1.5deg]',
+    name: 'Meera Iyer',
+    role: 'Owner · Tandoori Trails',
+    text: 'A partner set us up over one phone call. We have not touched a laminated menu since.',
+  },
+  {
+    tint: 'bg-tk-butter',
+    rotate: '-rotate-[0.5deg]',
+    name: 'Joseph D’Souza',
+    role: 'Partner · Butter & Blade',
+    text: 'Prices change three times a week here. On MENQUO that is one tap, not one reprint.',
   },
 ];
 
@@ -771,4 +703,61 @@ const QR_PATTERN = [
   1, 1, 1, 0, 1, 0, 0, 0, 1,
   1, 0, 1, 0, 0, 1, 0, 1, 0,
   1, 1, 1, 0, 1, 1, 1, 1, 1,
+];
+
+/** Small decorative QR block built from QR_PATTERN. */
+function QRBlock({ className = '' }: { className?: string }) {
+  return (
+    <div className={`grid grid-cols-9 gap-[2px] ${className}`}>
+      {QR_PATTERN.map((on, i) => (
+        <span key={i} className={`aspect-square rounded-[1px] ${on ? 'bg-foreground' : 'bg-transparent'}`} />
+      ))}
+    </div>
+  );
+}
+
+type MenuItem = {
+  name: string;
+  price: string;
+  note: string;
+  tint?: boolean;
+  mint?: boolean;
+  rose?: boolean;
+  lilac?: boolean;
+};
+type MenuColumn = { name: string; items: MenuItem[] };
+
+const MENU_COLUMNS: MenuColumn[] = [
+  {
+    name: 'Starters',
+    items: [
+      { name: 'Paneer Tikka', price: '₹280', note: "Chef's special", tint: true },
+      { name: 'Chilli Paneer', price: '₹320', note: 'Spicy' },
+      { name: 'Masala Papad', price: '₹90', note: 'Roasted' },
+    ],
+  },
+  {
+    name: 'Mains',
+    items: [
+      { name: 'Butter Chicken', price: '₹420', note: 'Bestseller', rose: true },
+      { name: 'Dal Makhani', price: '₹260', note: 'Slow-cooked' },
+      { name: 'Kadai Paneer', price: '₹340', note: 'Semidry' },
+    ],
+  },
+  {
+    name: 'Breads',
+    items: [
+      { name: 'Garlic Naan', price: '₹70', note: 'Tandoor baked', mint: true },
+      { name: 'Butter Roti', price: '₹40', note: 'Whole wheat' },
+      { name: 'Laccha Paratha', price: '₹60', note: 'Layered' },
+    ],
+  },
+  {
+    name: 'Drinks',
+    items: [
+      { name: 'Masala Chai', price: '₹60', note: 'House blend', lilac: true },
+      { name: 'Sweet Lassi', price: '₹90', note: 'Chilled' },
+      { name: 'Filter Coffee', price: '₹50', note: 'South Indian' },
+    ],
+  },
 ];

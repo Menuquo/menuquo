@@ -1,22 +1,34 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
+/**
+ * MENQUO mark, drawn the way the Collage template draws its own: three small
+ * rounded rectangles, two of them tilted, in the pastel edge colours over the
+ * ink foreground.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-primary text-primary-foreground shadow-[0_2px_8px_-2px_hsl(25_75%_42%_/_0.5)]',
-        className
-      )}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" fill="none" className="size-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3.5 18.5h17" />
-        <path d="M5 18.5a7 7 0 0 1 14 0" />
-        <path d="M12 11.5V10" />
-        <circle cx="12" cy="8.6" r="1.1" fill="currentColor" stroke="none" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-6', className)}>
+      <rect
+        x="1.5"
+        y="8"
+        width="12"
+        height="12"
+        rx="2.5"
+        transform="rotate(-10 7.5 14)"
+        className="fill-tk-sky-edge"
+      />
+      <rect
+        x="10.5"
+        y="2.5"
+        width="12"
+        height="12"
+        rx="2.5"
+        transform="rotate(8 16.5 8.5)"
+        className="fill-tk-butter-edge"
+      />
+      <rect x="7" y="8" width="12" height="12" rx="2.5" className="fill-current" />
+    </svg>
   );
 }
 
@@ -34,20 +46,22 @@ export function Logo({
   return (
     <Link
       href={href}
-      className={cn('inline-flex items-center gap-2.5 text-current', className)}
-      aria-label="MENQUO home"
+      aria-label={markOnly ? 'MENQUO home' : undefined}
+      className={cn('flex shrink-0 items-center', className)}
     >
-      <LogoMark />
-      {!markOnly && (
-        <span
-          className={cn(
-            'font-display text-[17px] font-extrabold tracking-[0.14em] leading-none',
-            wordmarkClassName
-          )}
-        >
-          MENQUO
-        </span>
-      )}
+      <span className="inline-flex items-center gap-2">
+        <LogoMark />
+        {!markOnly && (
+          <span
+            className={cn(
+              'font-heading text-3xl leading-none tracking-[-0.01em] text-foreground',
+              wordmarkClassName
+            )}
+          >
+            MENQUO
+          </span>
+        )}
+      </span>
     </Link>
   );
 }

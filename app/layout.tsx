@@ -1,28 +1,28 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Instrument_Serif, DM_Sans, DM_Mono } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 
-const inter = Inter({
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
-  weight: ['500', '600', '700', '800'],
-});
-
-// Editorial serif used for the marketing display headlines (Collage-style).
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-fraunces',
+  variable: '--font-instrument-serif',
   display: 'swap',
   style: ['normal', 'italic'],
-  weight: ['500', '600', '700'],
+  weight: '400',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+});
+
+const dmMono = DM_Mono({
+  subsets: ['latin'],
+  variable: '--font-dm-mono',
+  display: 'swap',
+  weight: ['400', '500'],
 });
 
 export const metadata: Metadata = {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#b35a1f',
+  themeColor: '#fbf8f4',
 };
 
 export default function RootLayout({
@@ -51,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${instrumentSerif.variable} ${dmSans.variable} ${dmMono.variable}`}>
       <body className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
         {children}
         <Toaster />

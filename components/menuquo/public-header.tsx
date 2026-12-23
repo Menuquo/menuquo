@@ -1,101 +1,116 @@
-'use client';
-
 import Link from 'next/link';
-import { useState } from 'react';
-import { Menu as MenuIcon, X } from 'lucide-react';
 import { Logo } from './logo';
 
-const links = [
+const navLinks = [
   { href: '/#features', label: 'Features' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/#partners', label: 'For partners' },
+  { href: '/#kind-words', label: 'Restaurants' },
 ];
 
 /**
- * Floating pill header, inspired by the Collage template: a rounded white
- * bar that hovers over the cream page canvas, serif wordmark on the left,
- * a black "Start free" pill on the right.
+ * MENQUO header, built from the Tailkits "Collage" template's real header:
+ * a fixed, centered pill (pointer-events pass-through on the wrapper),
+ * serif wordmark with the three-rectangle mark, inline nav links, a text
+ * "Sign in" and a solid "Start free" pill. On narrow screens the inline nav
+ * is replaced by a `details` hamburger disclosure.
  */
 export function PublicHeader() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
-      <div className="relative mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-[26px] border border-stone-900/5 bg-white/95 py-2 pl-4 pr-2 shadow-[0_22px_45px_-22px_rgb(28_25_23/_0.35)] backdrop-blur-md">
-        <Logo
-          className="gap-2"
-          wordmarkClassName="font-serif text-xl font-medium tracking-normal text-stone-950"
-        />
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4 md:top-6 lg:top-9">
+      <div className="pointer-events-auto relative flex h-14 w-full max-w-md items-center gap-7 rounded-full bg-card pl-5 pr-1.5 shadow-tk-popover md:h-[3.75rem] md:w-auto md:max-w-none md:pl-6.5 md:pr-2">
+        <Logo className="flex h-11 shrink-0 items-center" />
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {links.map((link) => (
+        {/* Inline nav — desktop only */}
+        <nav aria-label="Main" className="hidden items-center gap-6 px-3 md:flex">
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+              className="font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-3">
           <Link
             href="/sign-in"
-            className="hidden rounded-full px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 md:block"
+            className="hidden font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
           >
             Sign in
           </Link>
+
           <Link
             href="/sign-up"
-            className="rounded-full bg-stone-950 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-stone-700"
+            data-tk-hover="press"
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-sans text-[15.5px] font-medium text-primary-foreground transition-transform duration-150 active:scale-[0.97]"
           >
-            Start free
+            <span>Start free</span>
           </Link>
-          <button
-            type="button"
-            className="inline-flex size-9 items-center justify-center rounded-full text-stone-700 transition-colors hover:bg-stone-100 lg:hidden"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={open}
-          >
-            {open ? <X className="size-4.5" /> : <MenuIcon className="size-4.5" />}
-          </button>
-        </div>
 
-        {open && (
-          <div className="absolute left-0 right-0 top-[calc(100%+8px)] rounded-[24px] border border-stone-900/5 bg-white p-3 shadow-[0_28px_55px_-20px_rgb(28_25_23/_0.3)] lg:hidden">
-            <nav className="flex flex-col">
-              {links.map((link) => (
+          {/* Mobile disclosure — replaces the inline nav */}
+          <details className="group relative md:hidden">
+            <summary
+              aria-label="Menu"
+              className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary [&::-webkit-details-marker]:hidden"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                aria-hidden="true"
+                className="size-5 group-open:hidden"
+              >
+                <path d="M4 8h16M4 14h16" />
+              </svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                aria-hidden="true"
+                className="hidden size-5 group-open:block"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </summary>
+            <nav
+              aria-label="Mobile"
+              className="absolute right-0 top-12 flex w-[min(20rem,80vw)] flex-col gap-1 rounded-tk-2xl bg-card p-3 shadow-tk-md"
+            >
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-tk-sm px-3 py-2.5 font-sans text-[15px] font-medium text-card-foreground transition-colors hover:bg-secondary"
                 >
                   {link.label}
                 </Link>
               ))}
+              <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+                <Link
+                  href="/sign-up"
+                  data-tk-hover="press"
+                  className="rounded-full bg-primary px-5 py-2.5 text-center font-sans text-[15.5px] font-medium text-primary-foreground"
+                >
+                  Start free
+                </Link>
+                <Link
+                  href="/sign-in"
+                  data-tk-hover="press"
+                  className="rounded-full border border-border px-5 py-2.5 text-center font-sans text-[15.5px] font-medium text-foreground"
+                >
+                  Sign in
+                </Link>
+              </div>
             </nav>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link
-                href="/sign-in"
-                onClick={() => setOpen(false)}
-                className="rounded-full border border-stone-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-stone-700"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/sign-up"
-                onClick={() => setOpen(false)}
-                className="rounded-full bg-stone-950 px-4 py-2.5 text-center text-sm font-medium text-white"
-              >
-                Start free
-              </Link>
-            </div>
-          </div>
-        )}
+          </details>
+        </div>
       </div>
     </header>
   );
