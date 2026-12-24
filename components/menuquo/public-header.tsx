@@ -34,7 +34,7 @@ export function PublicHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2.5 md:gap-4.5">
           <Link
             href="/sign-in"
             className="hidden font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
