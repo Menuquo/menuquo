@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { desc, and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from './drizzle';
 import { activityLogs, restaurantMembers, restaurants, users, subscriptions, plans } from './schema';
@@ -6,7 +7,7 @@ import { verifyToken } from '@/lib/auth/session';
 
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'incomplete' | 'incomplete_expired' | 'unpaid';
 
-export async function getUser() {
+export const getUser = cache(async () => {
   const sessionCookie = (await cookies()).get('session');
   if (!sessionCookie || !sessionCookie.value) {
     return null;
@@ -36,7 +37,7 @@ export async function getUser() {
   }
 
   return user[0];
-}
+});
 
 export async function getUserWithRestaurant(userId: number) {
   const result = await db

@@ -24,6 +24,7 @@ export function PublicHeader() {
             <Link
               key={link.href}
               href={link.href}
+              prefetch
               className="font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
@@ -132,6 +133,7 @@ export function PublicHeader() {
 
               <Link
                 href="/pricing"
+                prefetch
                 className="block rounded-tk-xl px-3 py-2.5 font-heading text-[1.75rem] leading-tight text-popover-foreground transition-colors hover:bg-secondary"
               >
                 Pricing

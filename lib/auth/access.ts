@@ -62,9 +62,9 @@ export const getPartnerForUser = cache(async (userId: number) => {
   return rows[0] ?? null;
 });
 
-export async function getRestaurantSubscription(
+export const getRestaurantSubscription = cache(async (
   restaurantId: number
-): Promise<SubscriptionWithPlan> {
+): Promise<SubscriptionWithPlan> => {
   const rows = await db
     .select({
       subscription: subscriptions,
@@ -77,7 +77,7 @@ export async function getRestaurantSubscription(
 
   if (!rows[0]) return { subscription: null, plan: null };
   return { subscription: rows[0].subscription, plan: rows[0].plan };
-}
+});
 
 function rankMembershipRole(role: string | null | undefined) {
   if (role === 'owner') return 3;
@@ -113,25 +113,29 @@ export const getAccessibleRestaurants = cache(
       if (c.partnerRelationship) existing.partnerRelationship = c.partnerRelationship;
     };
 
-    // 1. Owned restaurants
-    const owned = await db
-      .select()
-      .from(restaurants)
-      .where(and(eq(restaurants.ownerId, user.id), isNull(restaurants.deletedAt)));
+    // Fetch the three independent sources of access concurrently so a page
+    // render needs one database round-trip instead of three sequential ones.
+    const [owned, memberships, partner] = await Promise.all([
+      // 1. Owned restaurants
+      db
+        .select()
+        .from(restaurants)
+        .where(and(eq(restaurants.ownerId, user.id), isNull(restaurants.deletedAt))),
+      // 2. Delegated memberships
+      db
+        .select({
+          member: restaurantMembers,
+          restaurant: restaurants,
+        })
+        .from(restaurantMembers)
+        .innerJoin(restaurants, eq(restaurantMembers.restaurantId, restaurants.id))
+        .where(and(eq(restaurantMembers.userId, user.id), isNull(restaurants.deletedAt))),
+      getPartnerForUser(user.id),
+    ]);
 
     for (const restaurant of owned) {
       addCandidate({ restaurant, membershipRole: 'owner', partnerRelationship: null });
     }
-
-    // 2. Delegated memberships
-    const memberships = await db
-      .select({
-        member: restaurantMembers,
-        restaurant: restaurants,
-      })
-      .from(restaurantMembers)
-      .innerJoin(restaurants, eq(restaurantMembers.restaurantId, restaurants.id))
-      .where(and(eq(restaurantMembers.userId, user.id), isNull(restaurants.deletedAt)));
 
     for (const row of memberships) {
       if (!row.restaurant) continue;
@@ -143,7 +147,6 @@ export const getAccessibleRestaurants = cache(
     }
 
     // 3. Partner relationships
-    const partner = await getPartnerForUser(user.id);
     if (partner && partner.isActive) {
       const relationships = await db
         .select({
@@ -196,7 +199,7 @@ export const getAccessibleRestaurants = cache(
   }
 );
 
-export async function resolveActiveRestaurant(user: User): Promise<Workspace | null> {
+export const resolveActiveRestaurant = cache(async (user: User): Promise<Workspace | null> => {
   const all = await getAccessibleRestaurants(user);
   if (all.length === 0) return null;
 
@@ -216,7 +219,7 @@ export async function resolveActiveRestaurant(user: User): Promise<Workspace | n
     subscription,
     plan,
   };
-}
+});
 
 /**
  * For server actions: resolve the active workspace and verify capability.
@@ -273,28 +276,30 @@ export async function getRestaurantAccess(
   user: User,
   restaurantId: number
 ): Promise<{ restaurant: Restaurant; access: WorkspaceAccess } | null> {
-  const rows = await db
-    .select()
-    .from(restaurants)
-    .where(and(eq(restaurants.id, restaurantId), isNull(restaurants.deletedAt)))
-    .limit(1);
+  const [rows, membershipRows, partner] = await Promise.all([
+    db
+      .select()
+      .from(restaurants)
+      .where(and(eq(restaurants.id, restaurantId), isNull(restaurants.deletedAt)))
+      .limit(1),
+    db
+      .select()
+      .from(restaurantMembers)
+      .where(
+        and(
+          eq(restaurantMembers.restaurantId, restaurantId),
+          eq(restaurantMembers.userId, user.id)
+        )
+      )
+      .limit(1),
+    getPartnerForUser(user.id),
+  ]);
   const restaurant = rows[0];
   if (!restaurant) return null;
 
-  const membershipRows = await db
-    .select()
-    .from(restaurantMembers)
-    .where(
-      and(
-        eq(restaurantMembers.restaurantId, restaurantId),
-        eq(restaurantMembers.userId, user.id)
-      )
-    )
-    .limit(1);
   const membershipRole = membershipRows[0]?.role ?? null;
 
   let partnerRelationship: PartnerRelationshipForAccess | null = null;
-  const partner = await getPartnerForUser(user.id);
   if (partner && partner.isActive) {
     const rel = await db
       .select()
@@ -345,11 +350,13 @@ export async function requireWorkspace(
   const user = await requireUser();
 
   if (restaurantId) {
-    const accessInfo = await getRestaurantAccess(user, restaurantId);
+    const [accessInfo, all, { subscription, plan }] = await Promise.all([
+      getRestaurantAccess(user, restaurantId),
+      getAccessibleRestaurants(user),
+      getRestaurantSubscription(restaurantId),
+    ]);
     if (!accessInfo) redirect('/dashboard');
     if (!hasAccess(accessInfo.access, min)) redirect('/dashboard');
-    const all = await getAccessibleRestaurants(user);
-    const { subscription, plan } = await getRestaurantSubscription(restaurantId);
     return {
       user,
       access: accessInfo.access,

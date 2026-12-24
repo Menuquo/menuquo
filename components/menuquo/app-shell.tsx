@@ -199,6 +199,7 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               onClick={() => setMobileOpen(false)}
               className={cn(
                 'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
@@ -259,6 +260,7 @@ export function AppShell({
         {showPartnerLink && (
           <Link
             href="/partner"
+            prefetch
             onClick={() => setMobileOpen(false)}
             className="mb-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
           >

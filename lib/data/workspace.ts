@@ -220,37 +220,37 @@ export type RestaurantTeamData = {
 export async function getRestaurantTeam(
   restaurantId: number
 ): Promise<RestaurantTeamData> {
-  const memberRows = await db
-    .select({
-      id: restaurantMembers.id,
-      userId: restaurantMembers.userId,
-      role: restaurantMembers.role,
-      joinedAt: restaurantMembers.joinedAt,
-      name: users.name,
-      email: users.email,
-    })
-    .from(restaurantMembers)
-    .leftJoin(users, eq(restaurantMembers.userId, users.id))
-    .where(eq(restaurantMembers.restaurantId, restaurantId))
-    .orderBy(asc(restaurantMembers.id));
-
-  const pendingInvitations = await db
-    .select()
-    .from(invitations)
-    .where(
-      and(
-        eq(invitations.restaurantId, restaurantId),
-        eq(invitations.status, 'pending')
+  const [memberRows, pendingInvitations, relRows] = await Promise.all([
+    db
+      .select({
+        id: restaurantMembers.id,
+        userId: restaurantMembers.userId,
+        role: restaurantMembers.role,
+        joinedAt: restaurantMembers.joinedAt,
+        name: users.name,
+        email: users.email,
+      })
+      .from(restaurantMembers)
+      .leftJoin(users, eq(restaurantMembers.userId, users.id))
+      .where(eq(restaurantMembers.restaurantId, restaurantId))
+      .orderBy(asc(restaurantMembers.id)),
+    db
+      .select()
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.restaurantId, restaurantId),
+          eq(invitations.status, 'pending')
+        )
       )
-    )
-    .orderBy(desc(invitations.createdAt));
-
-  const relRows = await db
-    .select({ relationship: partnerRestaurants, partner: partners })
-    .from(partnerRestaurants)
-    .innerJoin(partners, eq(partnerRestaurants.partnerId, partners.id))
-    .where(eq(partnerRestaurants.restaurantId, restaurantId))
-    .limit(1);
+      .orderBy(desc(invitations.createdAt)),
+    db
+      .select({ relationship: partnerRestaurants, partner: partners })
+      .from(partnerRestaurants)
+      .innerJoin(partners, eq(partnerRestaurants.partnerId, partners.id))
+      .where(eq(partnerRestaurants.restaurantId, restaurantId))
+      .limit(1),
+  ]);
 
   let partnerRelationship: PartnerRelationshipInfo | null = null;
   if (relRows[0]) {
