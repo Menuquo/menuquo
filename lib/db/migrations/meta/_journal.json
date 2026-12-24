@@ -15,6 +15,13 @@
       "when": 1797989307564,
       "tag": "0001_misty_black_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798100557856,
+      "tag": "0002_mean_sheva_callister",
+      "breakpoints": true
     }
   ]
 }

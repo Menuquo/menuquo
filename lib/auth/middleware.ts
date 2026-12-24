@@ -1,13 +1,35 @@
 import { z } from 'zod';
 import { User, Restaurant, Subscription } from '@/lib/db/schema';
 import { getUser, getUserRestaurant } from '@/lib/db/queries';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 
 export type ActionState = {
   error?: string;
   success?: string;
   [key: string]: any;
 };
+
+const FALLBACK_ACTION_ERROR =
+  'Something went wrong while saving. No changes were made — please try again, and if it keeps happening, contact support@menuquo.com.';
+
+/**
+ * Turns an unexpected server-action failure into a message the visitor can read
+ * on the form itself, instead of a crash page. Next's internal control-flow
+ * errors (redirect, notFound, unauthorized, dynamic-rendering errors) are
+ * rethrown first so the framework can still handle them.
+ */
+async function runAction<T>(
+  action: () => Promise<T>,
+  label: string
+): Promise<T | ActionState> {
+  try {
+    return await action();
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error(`[menquo:action] ${label} failed`, err);
+    return { error: FALLBACK_ACTION_ERROR };
+  }
+}
 
 // Restaurant with subscription for billing contexts
 export type RestaurantWithSubscription = Restaurant & {
@@ -29,7 +51,10 @@ export function validatedAction<S extends z.ZodType<any, any>, T>(
       return { error: result.error.errors[0].message };
     }
 
-    return action(result.data, formData);
+    return runAction(
+      () => action(result.data, formData),
+      action.name || 'validatedAction'
+    );
   };
 }
 
@@ -46,7 +71,9 @@ export function validatedActionWithUser<S extends z.ZodType<any, any>, T>(
   return async (prevState: ActionState, formData: FormData) => {
     const user = await getUser();
     if (!user) {
-      throw new Error('User is not authenticated');
+      return {
+        error: 'Your session has ended. Please sign in again and try once more.',
+      };
     }
 
     const result = schema.safeParse(Object.fromEntries(formData));
@@ -54,7 +81,10 @@ export function validatedActionWithUser<S extends z.ZodType<any, any>, T>(
       return { error: result.error.errors[0].message };
     }
 
-    return action(result.data, formData, user);
+    return runAction(
+      () => action(result.data, formData, user),
+      action.name || 'validatedActionWithUser'
+    );
   };
 }
 
@@ -72,12 +102,17 @@ export function validatedActionWithRestaurant<S extends z.ZodType<any, any>, T>(
   return async (prevState: ActionState, formData: FormData) => {
     const user = await getUser();
     if (!user) {
-      throw new Error('User is not authenticated');
+      return {
+        error: 'Your session has ended. Please sign in again and try once more.',
+      };
     }
 
     const restaurant = await getUserRestaurant(user.id);
     if (!restaurant) {
-      throw new Error('No restaurant found for user');
+      return {
+        error:
+          'No restaurant was found for this account. Open the dashboard and choose a restaurant first.',
+      };
     }
 
     const result = schema.safeParse(Object.fromEntries(formData));
@@ -85,7 +120,10 @@ export function validatedActionWithRestaurant<S extends z.ZodType<any, any>, T>(
       return { error: result.error.errors[0].message };
     }
 
-    return action(result.data, formData, user, restaurant);
+    return runAction(
+      () => action(result.data, formData, user, restaurant),
+      action.name || 'validatedActionWithRestaurant'
+    );
   };
 }
 

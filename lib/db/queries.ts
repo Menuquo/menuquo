@@ -197,6 +197,10 @@ export async function getActivityLogs() {
     .limit(10);
 }
 
+/**
+ * Audit logging is a nice-to-have: a failure here must never turn a successful
+ * dashboard action into an error page. Failures are written to the server log.
+ */
 export async function logActivity(
   restaurantId: number | null | undefined,
   userId: number,
@@ -209,13 +213,17 @@ export async function logActivity(
   if (!restaurantId) {
     return;
   }
-  await db.insert(activityLogs).values({
-    restaurantId,
-    userId,
-    action,
-    ipAddress: ipAddress || '',
-    metadata,
-    entityType,
-    entityId,
-  });
+  try {
+    await db.insert(activityLogs).values({
+      restaurantId,
+      userId,
+      action,
+      ipAddress: ipAddress || '',
+      metadata,
+      entityType,
+      entityId,
+    });
+  } catch (err) {
+    console.error(`[menquo:activity] failed to record ${action}`, err);
+  }
 }

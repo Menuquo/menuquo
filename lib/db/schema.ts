@@ -496,6 +496,30 @@ export const qrCodes = pgTable('qr_codes', {
 }));
 
 /* ============================================================
+   BUG REPORTS
+   ============================================================ */
+
+// What a visitor submits from the error pages (see app/error.tsx and
+// app/global-error.tsx). Unauthenticated by design: an error may happen before
+// anyone has a session. Only diagnostics are stored, never form contents.
+export const bugReports = pgTable('bug_reports', {
+  id: serial('id').primaryKey(),
+  // Next.js error digest — the reference code shown to the visitor.
+  digest: varchar('digest', { length: 64 }),
+  errorId: varchar('error_id', { length: 64 }),
+  errorMessage: text('error_message'),
+  pathname: varchar('pathname', { length: 500 }),
+  reference: varchar('reference', { length: 120 }),
+  note: text('note'),
+  source: varchar('source', { length: 30 }).notNull().default('error_page'),
+  userAgent: text('user_agent'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => ({
+  digestIdx: index('bug_reports_digest_idx').on(table.digest),
+  createdAtIdx: index('bug_reports_created_at_idx').on(table.createdAt),
+}));
+
+/* ============================================================
    RELATIONS
    ============================================================ */
 
@@ -736,3 +760,6 @@ export type NewActivityLog = typeof activityLogs.$inferInsert;
 
 export type QrCode = typeof qrCodes.$inferSelect;
 export type NewQrCode = typeof qrCodes.$inferInsert;
+
+export type BugReport = typeof bugReports.$inferSelect;
+export type NewBugReport = typeof bugReports.$inferInsert;
