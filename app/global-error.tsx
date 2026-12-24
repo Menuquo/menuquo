@@ -2,6 +2,7 @@
 
 import './globals.css';
 import { ErrorShell } from '@/components/menuquo/error-shell';
+import { fontVariables } from './fonts';
 
 /**
  * Overrides Next's built-in "Application error: a server-side exception has
@@ -17,7 +18,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
         <ErrorShell
           eyebrow="Unexpected MENQUO error"
