@@ -169,20 +169,20 @@ export default function LandingPage() {
           <h2 className="text-center font-mono text-xs uppercase leading-none tracking-[0.08em] text-muted-foreground">
             Live at tables near you
           </h2>
-          <ul className="mt-8 grid grid-cols-2 items-center gap-x-6 gap-y-7 text-center text-foreground sm:grid-cols-3 lg:flex lg:justify-between lg:gap-x-8">
-            <li className="font-heading text-[1.75rem] leading-[1.05] tracking-[-0.01em] lg:whitespace-nowrap">
+          <ul className="mt-8 grid grid-cols-2 items-center gap-x-6 gap-y-7 text-center text-foreground sm:grid-cols-3 lg:flex lg:justify-between lg:gap-x-12">
+            <li className="font-heading text-[1.625rem] leading-[1.05] tracking-[-0.01em] lg:whitespace-nowrap">
               Spice Garden
             </li>
-            <li className="font-heading text-[1.9375rem] leading-[1.05] italic lg:whitespace-nowrap">
+            <li className="font-heading text-[1.8125rem] leading-[1.05] italic lg:whitespace-nowrap">
               Coastal Curry House
             </li>
-            <li className="text-[0.78125rem] leading-[1.05] font-bold uppercase tracking-[0.16em] lg:whitespace-nowrap">
+            <li className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.2em] lg:whitespace-nowrap">
               Tandoori Trails
             </li>
-            <li className="font-mono text-[0.9375rem] leading-[1.05] lowercase tracking-[-0.02em] lg:whitespace-nowrap">
+            <li className="font-mono text-[0.875rem] leading-[1.05] lowercase tracking-[-0.02em] lg:whitespace-nowrap">
               Butter &amp; Blade
             </li>
-            <li className="font-mono text-[0.8125rem] leading-[1.05] uppercase tracking-[0.2em] lg:whitespace-nowrap">
+            <li className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.2em] lg:whitespace-nowrap">
               Yours, next
             </li>
           </ul>
@@ -202,7 +202,7 @@ export default function LandingPage() {
             sub="No dashboards to learn. These are the parts of running a menu that MENQUO handles end to end."
           />
 
-          <div className="mt-12 grid gap-4 lg:grid-cols-12">
+          <div className="mt-12 grid gap-6 lg:grid-cols-12">
             {/* 01 · One menu (mint, wide) */}
             <article className="relative isolate flex min-h-[20.25rem] flex-wrap items-center gap-6 overflow-hidden rounded-tk-panel bg-tk-mint p-7 sm:p-8 lg:col-span-7">
               <span aria-hidden="true" className="tk-grain" />
@@ -456,7 +456,7 @@ export default function LandingPage() {
             sub="Notes from restaurant teams running their menus on MENQUO. Nobody was paid, and nobody was asked twice."
           />
 
-          <div className="mt-12 gap-4 columns-2 lg:columns-3">
+          <div className="mt-12 gap-4 columns-1 sm:columns-2 lg:columns-3">
             {QUOTES.map((quote) => (
               <figure
                 key={quote.name}
@@ -473,12 +473,12 @@ export default function LandingPage() {
                   >
                     {quote.name.charAt(0)}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.9375rem] font-semibold leading-snug text-foreground">
+                  <div className="min-w-0">
+                    <p className="block text-[0.9375rem] font-semibold leading-snug text-foreground">
                       {quote.name}
-                    </span>
-                    <span className="block text-sm leading-snug text-foreground/75">{quote.role}</span>
-                  </span>
+                    </p>
+                    <p className="block text-sm leading-snug text-foreground/75">{quote.role}</p>
+                  </div>
                 </figcaption>
               </figure>
             ))}
