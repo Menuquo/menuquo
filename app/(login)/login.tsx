@@ -148,8 +148,8 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
         </figure>
       </aside>
 
-      {/* ------------------------------------------------ Form panel (white card) */}
-      <main className="relative isolate flex flex-col justify-center overflow-hidden rounded-tk-panel bg-card px-5 py-10 shadow-tk-sm sm:px-10 lg:px-14">
+      {/* ------------------------------------------------ Form panel (flat, no card) */}
+      <main className="relative isolate flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-14">
         <div className="mx-auto w-full max-w-md">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <Logo />
@@ -229,7 +229,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                       'rounded-tk-2xl border p-4 text-left transition-all',
                       accountType === 'restaurant'
                         ? 'border-foreground/25 bg-tk-butter-tint shadow-tk-xs'
-                        : 'border-border bg-background hover:border-input'
+                        : 'border-border bg-card hover:border-input'
                     )}
                   >
                     <Store
@@ -249,7 +249,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                       'rounded-tk-2xl border p-4 text-left transition-all',
                       accountType === 'partner'
                         ? 'border-foreground/25 bg-tk-butter-tint shadow-tk-xs'
-                        : 'border-border bg-background hover:border-input'
+                        : 'border-border bg-card hover:border-input'
                     )}
                   >
                     <Building2
@@ -367,7 +367,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
           </form>
 
           {showDemo && mode === 'signin' && (
-            <div className="mt-8 rounded-tk-3xl border border-dashed border-input/60 bg-background p-5">
+            <div className="mt-8 rounded-tk-3xl border border-dashed border-input/60 bg-card p-5">
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
                 Demo accounts · local only
               </p>
