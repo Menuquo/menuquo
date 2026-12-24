@@ -29,6 +29,26 @@ const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@menquo.in' },
 ];
 
+/** Paper-scrap stand-in for the Collage template's scrap shapes. */
+function Scrap({ tint, className = '' }: { tint: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute z-[-10] select-none rounded-[2.5rem] shadow-tk-xs ring-1 ring-foreground/5',
+        tint,
+        className
+      )}
+    />
+  );
+}
+
+const FEATURES = [
+  { icon: QrCode, tint: 'text-tk-mint-edge', text: 'Printable QR codes that never need reprinting' },
+  { icon: Zap, tint: 'text-tk-butter-edge', text: 'Live menu updates — prices, sold-out items, specials' },
+  { icon: Store, tint: 'text-tk-lilac-edge', text: 'Built for single restaurants and multi-client partners' },
+];
+
 export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; showDemo?: boolean }) {
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '';
@@ -59,75 +79,88 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
   if (accountType === 'partner' && !isInvite) query.set('type', 'partner');
   const qs = query.toString() ? `?${query.toString()}` : '';
 
-  return (
-    <div className="grid min-h-[100dvh] bg-white lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-[linear-gradient(150deg,hsl(22_55%_15%),hsl(22_65%_23%)_50%,hsl(25_75%_34%))] p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-1/3 size-[420px] rounded-full bg-[radial-gradient(circle,hsl(32_90%_65%/0.35),transparent_65%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 size-[360px] rounded-full bg-[radial-gradient(circle,hsl(145_45%_50%/0.25),transparent_65%)]"
-        />
+  const inputClass =
+    'h-11 w-full rounded-tk-xl border border-border bg-card px-4 text-[0.9375rem] text-foreground shadow-tk-xs outline-none transition-shadow placeholder:text-muted-foreground focus:ring-2 focus:ring-foreground/20';
+  const labelClass = 'mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground';
 
-        <Logo className="relative text-white" />
+  return (
+    <div className="grid min-h-[100dvh] bg-background p-4 lg:grid-cols-[1.05fr_1fr] lg:gap-5 lg:p-5">
+      {/* ------------------------------------------------ Brand panel (Collage sky panel) */}
+      <aside className="relative isolate hidden overflow-hidden rounded-tk-panel bg-tk-sky p-10 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <Scrap tint="bg-tk-lilac-tint" className="top-[-4.5rem] right-[-4.5rem] w-48 rotate-[9deg]" />
+        <Scrap tint="bg-tk-butter-tint" className="bottom-[-4rem] right-[12%] hidden w-64 -rotate-[7deg] xl:block" />
+        <Scrap tint="bg-card/70" className="bottom-[-5.5rem] left-[-4rem] w-72 -rotate-[5deg]" />
+        <Scrap tint="bg-tk-mint-tint" className="top-[38%] left-[-5rem] hidden w-44 rotate-[6deg] xl:block" />
+        <span aria-hidden="true" className="tk-grain" />
+
+        <Logo />
 
         <div className="relative max-w-lg">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-orange-100 ring-1 ring-white/15">
-            <Sparkles className="size-3.5" />
+          <span className="inline-flex items-center gap-2 rounded-full bg-card/70 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-foreground shadow-tk-xs">
+            <Sparkles className="size-3.5" aria-hidden="true" />
             MENQUO for restaurants &amp; partners
           </span>
-          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.1] tracking-tight">
-            {mode === 'signin'
-              ? 'Welcome back. Your menu is waiting.'
-              : 'Put your menu online in minutes.'}
+          <h1 className="mt-6 font-heading text-[2.75rem] leading-[1.04] tracking-[-0.015em] text-foreground xl:text-[3rem]">
+            {mode === 'signin' ? (
+              <>
+                Welcome back.
+                <em className="block">Your menu is waiting.</em>
+              </>
+            ) : (
+              <>
+                Put your menu online
+                <em className="block">in minutes.</em>
+              </>
+            )}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-orange-50/80">
+          <p className="mt-4 text-[0.96875rem] leading-relaxed text-foreground/70">
             One dashboard for your digital menu, QR codes and team. Trusted by
             restaurants and the partners who serve them.
           </p>
 
-          <ul className="mt-8 space-y-4 text-sm text-orange-50/90">
-            {[
-              { icon: QrCode, text: 'Printable QR codes that never need reprinting' },
-              { icon: Zap, text: 'Live menu updates — prices, sold-out items, specials' },
-              { icon: Store, text: 'Built for single restaurants and multi-client partners' },
-            ].map((item) => (
-              <li key={item.text} className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/10">
-                  <item.icon className="size-4 text-orange-200" />
+          <ul className="mt-8 space-y-3">
+            {FEATURES.map((item) => (
+              <li
+                key={item.text}
+                className="flex items-center gap-3 rounded-tk-2xl bg-card p-3.5 shadow-tk-xs"
+              >
+                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary', item.tint)}>
+                  <item.icon className="size-4" aria-hidden="true" />
                 </span>
-                {item.text}
+                <span className="text-sm leading-snug text-foreground/85">{item.text}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="relative rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
-          <p className="text-sm font-medium text-orange-50/90">
-            “One QR code on every table, and I can change the menu from my phone.”
-          </p>
-          <p className="mt-2 text-xs text-orange-100/60">
-            The MENQUO promise — simple, fast, always up to date.
-          </p>
-        </div>
+        <figure className="relative -rotate-[0.7deg] rounded-tk-2xl bg-card p-5 shadow-tk-sm">
+          <span
+            aria-hidden="true"
+            className="absolute top-[-0.5rem] left-1/2 h-5 w-24 -translate-x-1/2 -rotate-2 bg-tk-butter"
+          />
+          <blockquote className="font-heading text-lg leading-snug italic text-foreground">
+            &ldquo;One QR code on every table, and I can change the menu from my
+            phone.&rdquo;
+          </blockquote>
+          <figcaption className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+            The MENQUO promise — simple, fast, always up to date
+          </figcaption>
+        </figure>
       </aside>
 
-      {/* Form panel */}
-      <main className="flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-16">
+      {/* ------------------------------------------------ Form panel (white card) */}
+      <main className="relative isolate flex flex-col justify-center overflow-hidden rounded-tk-panel bg-card px-5 py-10 shadow-tk-sm sm:px-10 lg:px-14">
         <div className="mx-auto w-full max-w-md">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <Logo />
-            <Link href="/" className="text-sm font-medium text-stone-500 hover:text-stone-800">
+            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
               Back to site
             </Link>
           </div>
 
           {isInvite && (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-sage/25 bg-sage-soft p-4 text-sm text-[hsl(145_55%_22%)]">
-              <Building2 className="mt-0.5 size-4.5 shrink-0" />
+            <div className="mb-6 flex items-start gap-3 rounded-tk-2xl border border-tk-mint-edge/50 bg-tk-mint-tint p-4 text-sm leading-relaxed text-foreground/80">
+              <Building2 className="mt-0.5 size-4 shrink-0 text-tk-mint-edge" aria-hidden="true" />
               <p>
                 You&apos;ve been invited to join a restaurant on MENQUO. Create your
                 account{searchParams.get('email') ? ' with the invited email' : ''} to
@@ -136,25 +169,39 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
             </div>
           )}
 
-          <h2 className="font-display text-3xl font-extrabold tracking-tight text-stone-900">
-            {mode === 'signin'
-              ? 'Sign in to MENQUO'
-              : isInvite
-                ? 'Create your account'
-                : 'Create your MENQUO account'}
+          <h2 className="font-heading text-[2.375rem] leading-[1.02] tracking-[-0.015em] text-foreground">
+            {mode === 'signin' ? (
+              <>
+                Sign in to <em>MENQUO.</em>
+              </>
+            ) : isInvite ? (
+              <>
+                Create your <em>account.</em>
+              </>
+            ) : (
+              <>
+                Create your MENQUO <em>account.</em>
+              </>
+            )}
           </h2>
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
             {mode === 'signin' ? (
               <>
                 New to MENQUO?{' '}
-                <Link href={`/sign-up${qs}`} className="font-semibold text-primary hover:underline">
+                <Link
+                  href={`/sign-up${qs}`}
+                  className="font-medium text-foreground underline underline-offset-[3px]"
+                >
                   Create an account
                 </Link>
               </>
             ) : (
               <>
                 Already have an account?{' '}
-                <Link href={`/sign-in${qs}`} className="font-semibold text-primary hover:underline">
+                <Link
+                  href={`/sign-in${qs}`}
+                  className="font-medium text-foreground underline underline-offset-[3px]"
+                >
                   Sign in
                 </Link>
               </>
@@ -172,41 +219,45 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
 
             {mode === 'signup' && !isInvite && (
               <div>
-                <Label className="mb-2 block text-sm font-medium text-stone-700">
-                  I&apos;m signing up as
-                </Label>
-                <div className="grid grid-cols-2 gap-3">
+                <Label className={labelClass}>I&apos;m signing up as</Label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setAccountType('restaurant')}
-                    className={cn(
-                      'rounded-2xl border p-3.5 text-left transition-all',
-                      accountType === 'restaurant'
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                        : 'border-warm-border bg-white hover:border-stone-300'
-                    )}
                     aria-pressed={accountType === 'restaurant'}
+                    className={cn(
+                      'rounded-tk-2xl border p-4 text-left transition-all',
+                      accountType === 'restaurant'
+                        ? 'border-foreground/25 bg-tk-butter-tint shadow-tk-xs'
+                        : 'border-border bg-background hover:border-input'
+                    )}
                   >
-                    <Store className={cn('size-5', accountType === 'restaurant' ? 'text-primary' : 'text-stone-400')} />
-                    <p className="mt-2 text-sm font-semibold text-stone-900">Restaurant</p>
-                    <p className="mt-0.5 text-xs leading-snug text-stone-500">
+                    <Store
+                      aria-hidden="true"
+                      className={cn('size-5', accountType === 'restaurant' ? 'text-foreground' : 'text-muted-foreground')}
+                    />
+                    <p className="mt-2 text-sm font-semibold text-foreground">Restaurant</p>
+                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                       Manage my own menu &amp; QR codes
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => setAccountType('partner')}
-                    className={cn(
-                      'rounded-2xl border p-3.5 text-left transition-all',
-                      accountType === 'partner'
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                        : 'border-warm-border bg-white hover:border-stone-300'
-                    )}
                     aria-pressed={accountType === 'partner'}
+                    className={cn(
+                      'rounded-tk-2xl border p-4 text-left transition-all',
+                      accountType === 'partner'
+                        ? 'border-foreground/25 bg-tk-butter-tint shadow-tk-xs'
+                        : 'border-border bg-background hover:border-input'
+                    )}
                   >
-                    <Building2 className={cn('size-5', accountType === 'partner' ? 'text-primary' : 'text-stone-400')} />
-                    <p className="mt-2 text-sm font-semibold text-stone-900">Partner</p>
-                    <p className="mt-0.5 text-xs leading-snug text-stone-500">
+                    <Building2
+                      aria-hidden="true"
+                      className={cn('size-5', accountType === 'partner' ? 'text-foreground' : 'text-muted-foreground')}
+                    />
+                    <p className="mt-2 text-sm font-semibold text-foreground">Partner</p>
+                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                       Onboard restaurants &amp; earn recurring revenue
                     </p>
                   </button>
@@ -216,7 +267,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
 
             {mode === 'signup' && (
               <div>
-                <Label htmlFor="name" className="mb-2 block text-sm font-medium text-stone-700">
+                <Label htmlFor="name" className={labelClass}>
                   Full name
                 </Label>
                 <Input
@@ -229,13 +280,13 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                   required
                   minLength={2}
                   maxLength={100}
-                  className="h-11 rounded-xl border-warm-border bg-white"
+                  className={inputClass}
                 />
               </div>
             )}
 
             <div>
-              <Label htmlFor="email" className="mb-2 block text-sm font-medium text-stone-700">
+              <Label htmlFor="email" className={labelClass}>
                 Email address
               </Label>
               <Input
@@ -249,20 +300,17 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                 required
                 maxLength={255}
                 readOnly={isInvite && Boolean(presetEmail)}
-                className={cn(
-                  'h-11 rounded-xl border-warm-border bg-white',
-                  isInvite && presetEmail && 'bg-stone-50 text-stone-600'
-                )}
+                className={cn(inputClass, isInvite && presetEmail && 'bg-muted text-muted-foreground')}
               />
               {isInvite && presetEmail && (
-                <p className="mt-1.5 text-xs text-stone-500">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   This invitation is tied to {presetEmail}.
                 </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="password" className="mb-2 block text-sm font-medium text-stone-700">
+              <Label htmlFor="password" className={labelClass}>
                 Password
               </Label>
               <Input
@@ -276,19 +324,19 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                 required
                 minLength={8}
                 maxLength={100}
-                className="h-11 rounded-xl border-warm-border bg-white"
+                className={inputClass}
               />
               {mode === 'signup' && (
-                <p className="mt-1.5 text-xs text-stone-500">Use 8 characters or more.</p>
+                <p className="mt-1.5 text-xs text-muted-foreground">Use 8 characters or more.</p>
               )}
             </div>
 
             {state?.error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+                className="flex items-start gap-2.5 rounded-tk-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm leading-relaxed text-destructive"
               >
-                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>{state.error}</span>
               </div>
             )}
@@ -296,11 +344,11 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
             <Button
               type="submit"
               disabled={pending}
-              className="h-11 w-full rounded-xl text-sm font-semibold shadow-[0_10px_25px_-12px_hsl(25_75%_42%_/_0.7)]"
+              className="h-12 w-full rounded-full text-[0.9375rem] font-medium shadow-tk-sm"
             >
               {pending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   {mode === 'signin' ? 'Signing in…' : 'Creating account…'}
                 </>
               ) : (
@@ -312,19 +360,22 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                       : accountType === 'partner'
                         ? 'Create partner account'
                         : 'Create restaurant account'}
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </>
               )}
             </Button>
           </form>
 
           {showDemo && mode === 'signin' && (
-            <div className="mt-8 rounded-2xl border border-dashed border-warm-border bg-[hsl(30_40%_98%)] p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
-                Demo accounts (local only)
+            <div className="mt-8 rounded-tk-3xl border border-dashed border-input/60 bg-background p-5">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                Demo accounts · local only
               </p>
-              <p className="mt-1 text-xs text-stone-500">
-                Password for all: <code className="rounded bg-stone-200/70 px-1 py-0.5 font-mono text-[11px]">demo123456</code>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Password for all:
+                <code className="ml-1 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                  demo123456
+                </code>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {DEMO_ACCOUNTS.map((demo) => (
@@ -335,7 +386,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
                       setEmail(demo.email);
                       setPassword('demo123456');
                     }}
-                    className="rounded-full border border-warm-border bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-primary/40 hover:text-primary"
+                    className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground/80 shadow-tk-xs transition-colors hover:text-foreground"
                   >
                     {demo.label} · {demo.email}
                   </button>
@@ -345,7 +396,7 @@ export function Login({ mode = 'signin', showDemo = false }: { mode?: Mode; show
           )}
 
           {mode === 'signup' && !isInvite && (
-            <p className="mt-6 text-center text-xs leading-relaxed text-stone-500">
+            <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
               By continuing you agree to MENQUO&apos;s fair-use and acceptable-use
               policies. Your free trial starts immediately — no card needed.
             </p>
