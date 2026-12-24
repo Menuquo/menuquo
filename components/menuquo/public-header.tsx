@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Logo } from './logo';
 
 const navLinks = [
-  { href: '/#features', label: 'Features' },
+  { href: '/#features', label: 'Features', sub: 'Everything MENQUO does' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/#kind-words', label: 'Restaurants' },
@@ -10,10 +10,7 @@ const navLinks = [
 
 /**
  * MENQUO header, built from the Tailkits "Collage" template's real header:
- * a fixed, centered pill (pointer-events pass-through on the wrapper),
- * serif wordmark with the three-rectangle mark, inline nav links, a text
- * "Sign in" and a solid "Start free" pill. On narrow screens the inline nav
- * is replaced by a `details` hamburger disclosure.
+ * a fixed, centered pill with exact accordion mobile menu styling.
  */
 export function PublicHeader() {
   return (
@@ -50,62 +47,122 @@ export function PublicHeader() {
             <span>Start free</span>
           </Link>
 
-          {/* Mobile disclosure — replaces the inline nav */}
+          {/* Mobile disclosure — Collage exact mobile drawer */}
           <details className="group relative md:hidden">
             <summary
               aria-label="Menu"
-              className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary [&::-webkit-details-marker]:hidden"
+              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary [&::-webkit-details-marker]:hidden"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.5"
                 strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
                 className="size-5 group-open:hidden"
               >
-                <path d="M4 8h16M4 14h16" />
+                <path d="M3.75 9h16.5m-16.5 6.75h16.5" />
               </svg>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.5"
                 strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
                 className="hidden size-5 group-open:block"
               >
-                <path d="M6 6l12 12M18 6L6 18" />
+                <path d="M6 18L18 6M6 6l12 12" />
               </svg>
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute right-0 top-12 flex w-[min(20rem,80vw)] flex-col gap-1 rounded-tk-2xl bg-card p-3 shadow-tk-md"
+              className="absolute right-0 top-12 mt-2.5 max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-tk-panel bg-popover p-3 text-popover-foreground shadow-tk-popover"
             >
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-tk-sm px-3 py-2.5 font-sans text-[15px] font-medium text-card-foreground transition-colors hover:bg-secondary"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+              {/* Features accordion or item */}
+              <details className="group/sub">
+                <summary className="flex w-full cursor-pointer list-none items-center justify-between rounded-tk-xl px-3 py-2.5 font-heading text-[1.75rem] leading-tight [&::-webkit-details-marker]:hidden">
+                  <span>Features</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    className="size-5 transition-transform duration-200 group-open/sub:rotate-45"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                </summary>
+                <div className="px-3 pb-2">
+                  <Link
+                    href="/#features"
+                    className="block py-2 font-sans text-sm font-medium text-foreground hover:text-foreground/80"
+                  >
+                    Everything MENQUO does
+                  </Link>
+                  <Link
+                    href="/#features"
+                    className="block py-2 font-sans text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    One menu
+                  </Link>
+                  <Link
+                    href="/#features"
+                    className="block py-2 font-sans text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    Live updates
+                  </Link>
+                  <Link
+                    href="/#features"
+                    className="block py-2 font-sans text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    It prints
+                  </Link>
+                  <Link
+                    href="/#partners"
+                    className="block py-2 font-sans text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    MENQUO Partners
+                  </Link>
+                </div>
+              </details>
+
+              <Link
+                href="/pricing"
+                className="block rounded-tk-xl px-3 py-2.5 font-heading text-[1.75rem] leading-tight text-popover-foreground transition-colors hover:bg-secondary"
+              >
+                Pricing
+              </Link>
+              <Link
+                href="/#how-it-works"
+                className="block rounded-tk-xl px-3 py-2.5 font-heading text-[1.75rem] leading-tight text-popover-foreground transition-colors hover:bg-secondary"
+              >
+                How it works
+              </Link>
+              <Link
+                href="/#kind-words"
+                className="block rounded-tk-xl px-3 py-2.5 font-heading text-[1.75rem] leading-tight text-popover-foreground transition-colors hover:bg-secondary"
+              >
+                Restaurants
+              </Link>
+
+              <div className="mt-3 grid gap-2">
                 <Link
                   href="/sign-up"
                   data-tk-hover="press"
-                  className="rounded-full bg-primary px-5 py-2.5 text-center font-sans text-[15.5px] font-medium text-primary-foreground"
+                  className="flex h-13 w-full items-center justify-center rounded-full bg-primary px-6.5 font-sans text-base font-medium text-primary-foreground shadow-tk-xs"
                 >
-                  Start free
+                  <span>Start free</span>
                 </Link>
                 <Link
                   href="/sign-in"
                   data-tk-hover="press"
-                  className="rounded-full border border-border px-5 py-2.5 text-center font-sans text-[15.5px] font-medium text-foreground"
+                  className="flex h-13 w-full items-center justify-center rounded-full border border-border bg-card px-6.5 font-sans text-base font-medium text-foreground shadow-tk-xs"
                 >
-                  Sign in
+                  <span>Log in</span>
                 </Link>
               </div>
             </nav>
