@@ -137,7 +137,7 @@ export default async function PartnerEarningsPage() {
         </div>
 
         <div className="rounded-2xl border border-warm-border bg-white p-5 shadow-[0_1px_2px_rgb(43_26_18_/_0.03)]">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <IndianRupee className="size-4.5" />
           </span>
           <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-stone-900">

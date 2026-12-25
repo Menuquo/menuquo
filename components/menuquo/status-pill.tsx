@@ -8,7 +8,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   red: 'bg-red-50 text-red-700 ring-red-200',
   neutral: 'bg-stone-100 text-stone-600 ring-stone-200',
   terracotta: 'bg-[hsl(25_70%_95%)] text-[hsl(22_70%_33%)] ring-[hsl(25_60%_85%)]',
-  blue: 'bg-sky-50 text-sky-800 ring-sky-200',
+  blue: 'bg-amber-50 text-amber-800 ring-amber-200',
 };
 
 export function statusTone(status: string): Tone {

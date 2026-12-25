@@ -150,7 +150,7 @@
   --ring: #0b0a08;
 
   /* Charts (used for edge/tint pastels) */
-  --chart-1: #8fb0ee;  /* sky-edge */
+  --chart-1: #e2b93b;  /* sky-edge (yellow theme) */
   --chart-2: #7fc792;  /* mint-edge */
   --chart-3: #e9c84f;  /* butter-edge */
   --chart-4: #b79ceb;  /* lilac-edge */
@@ -163,18 +163,18 @@
   --tk-radius-3xl: calc(var(--radius) * 2);
   --tk-radius-panel: calc(var(--radius) * 2.8);
 
-  /* Collage shadows — hairline ring + soft blue-black */
+  /* Collage shadows — hairline ring + soft amber */
   --tk-shadow-outline: 0 0 0 0.5px #0b0a0829;
-  --tk-shadow-xs: 0 0 0 0.5px #0b0a0824, 0 2px 6px -2px #141e3c29;
-  --tk-shadow-sm: 0 0 0 0.5px #0b0a0824, 0 12px 22px -14px #141e3c66;
-  --tk-shadow-float: 0 0 0 0.5px #0b0a0824, 0 22px 36px -18px #141e3c73;
-  --tk-shadow-md: 0 0 0 0.5px #0b0a0829, 0 28px 54px -20px #141e3c80;
-  --tk-shadow-popover: 0 0 0 0.5px #0b0a081a, 0 14px 30px -16px #14285073;
+  --tk-shadow-xs: 0 0 0 0.5px #0b0a0824, 0 2px 6px -2px #3a2d1229;
+  --tk-shadow-sm: 0 0 0 0.5px #0b0a0824, 0 12px 22px -14px #3a2d1266;
+  --tk-shadow-float: 0 0 0 0.5px #0b0a0824, 0 22px 36px -18px #3a2d1273;
+  --tk-shadow-md: 0 0 0 0.5px #0b0a0829, 0 28px 54px -20px #3a2d1280;
+  --tk-shadow-popover: 0 0 0 0.5px #0b0a081a, 0 14px 30px -16px #3a2d1273;
 
   /* Collage pastel families — exact demo values */
-  --tk-sky: #a9c6f2;
-  --tk-sky-tint: #e6eefd;
-  --tk-sky-edge: #8fb0ee;
+  --tk-sky: #f3d374;
+  --tk-sky-tint: #fff3cb;
+  --tk-sky-edge: #e2b93b;
   --tk-mint: #a9ddb8;
   --tk-mint-tint: #e3f4e6;
   --tk-mint-edge: #7fc792;

@@ -269,7 +269,7 @@ export default async function DashboardOverviewPage() {
                 href="/dashboard/team"
                 className="group flex items-start gap-3 rounded-xl border border-warm-border bg-[hsl(30_40%_98%)] p-4 transition-colors hover:border-primary/30 hover:bg-white"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
                   <Users className="size-4.5" />
                 </span>
                 <div>

@@ -16,7 +16,7 @@ export function LogoMark({ className }: { className?: string }) {
         height="12"
         rx="2.5"
         transform="rotate(-10 7.5 14)"
-        className="fill-tk-sky-edge"
+        className="fill-current"
       />
       <rect
         x="10.5"

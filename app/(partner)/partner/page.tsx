@@ -280,8 +280,8 @@ export default async function PartnerOverviewPage() {
                 <dd className="text-right font-semibold text-stone-900">{formatINR(0)}</dd>
               </div>
             </dl>
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-sky-50 px-3.5 py-3 text-xs leading-relaxed text-sky-900 ring-1 ring-sky-100">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-sky-600" />
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-900 ring-1 ring-amber-100">
+              <Info className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
               <p>
                 Attribution and your share stay tied to this restaurant even after the owner claims
                 it. They can revoke your delegated dashboard access without changing billing.

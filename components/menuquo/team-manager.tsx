@@ -76,7 +76,7 @@ const ROLE_COPY: Record<string, string> = {
 function roleBadge(role: string) {
   if (role === 'owner') return 'bg-primary/10 text-primary ring-primary/20';
   if (role === 'manager' || role === 'partner_manager')
-    return 'bg-sky-50 text-sky-700 ring-sky-200';
+    return 'bg-amber-50 text-amber-700 ring-amber-200';
   return 'bg-stone-100 text-stone-600 ring-stone-200';
 }
 
@@ -382,8 +382,8 @@ export function TeamManager({
               </div>
             </div>
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-900 ring-1 ring-sky-100">
-              <Info className="mt-0.5 size-4 shrink-0 text-sky-600" />
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 ring-1 ring-amber-100">
+              <Info className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <p>
                 <span className="font-semibold">Revoking access is safe.</span> Turning off
                 partner management access only removes their entry to this workspace. Your
